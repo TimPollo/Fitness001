@@ -172,7 +172,7 @@ function notesText(meta){
 function noteHtml(meta,label='Videoanalyse',open=false){
  if(!meta?.items?.length)return '';
  const counts=meta.values?repsString(meta.values):'',items=meta.items,quality=items.every(x=>x.q==='hoch'&&x.src==='pose')?'gute Erkennung':'Schätzung · kontrollieren';
- const notes=[...new Set(items.flatMap(x=>x.n||[]))];
+ const notes=[...new Set(items.flatMap(x=>x.n||[]))];if(meta.recommendation)notes.push(meta.recommendation);
  return `<details class="gym-set-note" ${open?'open':''}><summary>${escapeHtml(label)} · ${escapeHtml(counts)} Wdh. · ${escapeHtml(quality)}</summary><ul>${notes.map(n=>`<li>${escapeHtml(n)}</li>`).join('')}</ul></details>`;
 }
 function cue(ex){
@@ -338,5 +338,56 @@ function noteFromRow(row,date,code,idx,set){
  if(note)putMeta(date,code,idx,set,note);
  return note||getMeta(date,code,idx,set);
 }
-global.FitGym={initialize,afterLogin,decodeMeta,nameWithMeta,noteFromRow,getMeta,putMeta,ruleInputs,bindRules,cue,noteHtml,recommendation,refreshReport,preview,_test:{validate,valuesFor,repsString,mergedMeta,conflict,getRule,parseNumbers}};
+// Same-origin Focus session. Never accept automatic writes from URL fragments.
+async function saveSession(input){
+ const {data,error}=await sb.auth.getSession();
+ if(error||!data?.session?.user||!user||user.id!==data.session.user.id)throw Error('FitPlan-Anmeldung fehlt.');
+ const uid=user.id,batch=validate(input);
+ if(batch.entries.some(e=>!e.n.length||e.q!=='hoch'||e.src!=='pose'))throw Error('Unsichere Analyse. Bitte Ergebnisse prüfen.');
+ const groups=groupEntries(batch),cloud=await rowsFor(batch.date,batch.code),cache=readLocalDay(batch.date,batch.code);
+ const writes=groups.map(group=>{
+  const key=group.idx+':'+group.set,old=cloud.get(key),ex=exerciseFor(batch.code,group.idx);
+  if(cache[key]?.pending||conflict(old,group,batch.code))throw Error(ex.name+' · Satz '+group.set+': vorhandenen Eintrag prüfen.');
+  const normalize=w=>w.toLowerCase().replace(/\s/g,'').replace(',','.').replace(/^([0-9.]+)kg$/,'$1');
+  const loads=[old?.weight,...group.entries.map(e=>e.w)].filter(Boolean);
+  if(new Set(loads.map(normalize)).size>1)throw Error(ex.name+' · Satz '+group.set+': Gewicht weicht ab. Bitte prüfen.');
+  const weight=loads[0]||'';
+  const meta=mergedMeta(batch,group,old),reps=repsString(meta.values);
+  return {key,old,meta,ex,row:{user_id:uid,session_date:batch.date,workout_code:batch.code,exercise_index:group.idx,set_number:group.set,weight,reps,completed:true,updated_at:new Date().toISOString()}};
+ });
+ for(const w of writes){
+  const relevant=writes.filter(v=>v.ex.dbIndex===w.ex.dbIndex).map(v=>({...v.row,meta:v.meta}));
+  const advice=recommendation(w.ex,relevant);
+  w.meta.recommendation=(w.row.weight?'Ausgangslast '+w.row.weight+' · ':'')+advice.text;
+  w.row.exercise_name=nameWithMeta(w.ex.name,w.meta);
+ }
+ for(const {old,row} of writes){
+  if(user?.id!==uid)throw Error('Konto gewechselt.');
+  if(old?.completed&&old.exercise_name===row.exercise_name&&old.reps===row.reps&&old.weight===row.weight)continue;
+  const table=sb.from('training_entries');
+  let op;
+  if(!old)op=table.insert(row);
+  else{
+   op=table.update(row).eq('user_id',uid).eq('session_date',batch.date).eq('workout_code',batch.code).eq('exercise_index',row.exercise_index).eq('set_number',row.set_number);
+   for(const k of ['updated_at','weight','reps','exercise_name'])op=old[k]==null?op.is(k,null):op.eq(k,old[k]);
+  }
+  const {error}=await op;if(error)throw error;
+ }
+ const verified=await rowsFor(batch.date,batch.code);
+ for(const {key,row} of writes){
+  const v=verified.get(key);
+  if(user?.id!==uid||!v?.completed||v.reps!==row.reps||v.weight!==row.weight||v.exercise_name!==row.exercise_name)
+   throw Error('Speicherprüfung fehlgeschlagen: '+key);
+ }
+ const latest=readLocalDay(batch.date,batch.code);
+ for(const {key,row,meta} of writes){
+  if(latest[key]?.pending)throw Error('Offene Änderung in FitPlan.');
+  putMeta(batch.date,batch.code,row.exercise_index,row.set_number,meta);
+  latest[key]={weight:row.weight,reps:row.reps,pending:false,completed:true,updatedAt:verified.get(key).updated_at};
+ }
+ writeLocalDay(batch.date,batch.code,latest);
+ localSet(reportKey(),makeReport(batch.date,batch.code,[...verified.values()]));
+ return {id:batch.id,ids:batch.entries.map(e=>e.i)};
+}
+global.FitGym={saveSession,initialize,afterLogin,decodeMeta,nameWithMeta,noteFromRow,getMeta,putMeta,ruleInputs,bindRules,cue,noteHtml,recommendation,refreshReport,preview,_test:{validate,valuesFor,repsString,mergedMeta,conflict,getRule,parseNumbers}};
 })(window);

@@ -362,7 +362,7 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
   <button class="tab" data-view="progress"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M5 19V9"></path><path d="M12 19V5"></path><path d="M19 19v-7"></path></svg></span><span>Fortschritt</span></button>
 </nav>
 <script src="gym-analysis.js?v=4"></script>
-<script src="gym-fitplan.js?v=5"></script>
+<script src="gym-fitplan.js?v=6"></script>
 <script>
 const SUPABASE_URL="https://korenyaxchoojrsenypc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_mAzRO8wGgj9hh3ZW3TdNCw_gHiEH088";
@@ -1294,7 +1294,7 @@ function escapeAttr(v){return String(v??"").replace(/&/g,"&amp;").replace(/"/g,"
 function escapeHtml(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;")}
 function parseDecimal(v){const n=Number(String(v??"").trim().replace(",","."));return Number.isFinite(n)?n:null}
 
-async function signIn(){document.getElementById("loginError").textContent="";const redirectTo=window.location.origin+window.location.pathname;const {error}=await sb.auth.signInWithOAuth({provider:"github",options:{redirectTo}});if(error)document.getElementById("loginError").textContent=error.message}
+async function signIn(){document.getElementById("loginError").textContent="";const redirectTo=window.location.origin+window.location.pathname;if(location.search==='?focus-login=1')sessionStorage.setItem('return-focus','1');const {error}=await sb.auth.signInWithOAuth({provider:"github",options:{redirectTo}});if(error)document.getElementById("loginError").textContent=error.message}
 async function signOut(){await sb.auth.signOut();user=null;document.getElementById("loginScreen").classList.remove("hidden")}
 document.getElementById("loginBtn").onclick=signIn;document.getElementById("logoutBtn").onclick=signOut;
 
@@ -1305,7 +1305,7 @@ async function boot(){
   document.getElementById("loginScreen").classList.add("hidden");document.getElementById("accountName").textContent=user.user_metadata?.user_name||user.email||"GitHub";syncStatus("Cloud verbunden","ok");
   renderHome();await hydrateBodyInputs(today);await renderTraining();await renderBodyweight();initProgressSelectors();await renderProgress();await retryPendingCache();await retryPendingBodyWeights();
 }
-sb.auth.onAuthStateChange(async(_event,session)=>{user=session?.user||null;if(user){document.getElementById("loginScreen").classList.add("hidden");document.getElementById("accountName").textContent=user.user_metadata?.user_name||user.email||"GitHub";renderHome();await hydrateBodyInputs(dateKey());await renderBodyweight();initProgressSelectors();await renderProgress();setTimeout(()=>FitGym.afterLogin(),0)}else document.getElementById("loginScreen").classList.remove("hidden")});
+if(window.parent===window||location.search!=="?focus-sync=1")sb.auth.onAuthStateChange(async(_event,session)=>{user=session?.user||null;if(user){document.getElementById("loginScreen").classList.add("hidden");document.getElementById("accountName").textContent=user.user_metadata?.user_name||user.email||"GitHub";renderHome();await hydrateBodyInputs(dateKey());await renderBodyweight();initProgressSelectors();await renderProgress();setTimeout(()=>FitGym.afterLogin(),0)}else document.getElementById("loginScreen").classList.remove("hidden")});
 
 function renderHome(){
   const now=new Date(),today=currentSchedule();
@@ -1682,7 +1682,9 @@ function initWellnessFeatures(){renderPostureRoutine();renderReturnPlan()}
 initWellnessFeatures();
 FitGym.initialize();
 
-boot().then(()=>FitGym.afterLogin());
+if(window.parent!==window&&location.search==='?focus-sync=1'){
+ window.fitReady=sb.auth.getSession().then(({data})=>{user=data.session?.user||null;return !!user});
+}else boot().then(()=>{if(user&&(sessionStorage.getItem('return-focus')==='1'||location.search==='?focus-login=1')){sessionStorage.removeItem('return-focus');location.replace('/FocusApp-/');return}return FitGym.afterLogin()});
 </script>
 </body>
 </html>
