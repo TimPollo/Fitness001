@@ -130,6 +130,9 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
 .return-link{display:flex;align-items:center;justify-content:space-between;gap:10px}.last .apply-previous{margin-left:7px}.warmup-box>summary{cursor:pointer;list-style:none;font-weight:850}.warmup-box>summary::-webkit-details-marker{display:none}.warmup-box>summary::before{content:"+ ";color:var(--orange)}.warmup-box[open]>summary::before{content:"− "}
 @media(max-width:620px){.day.day-link{grid-template-columns:91px minmax(0,1fr) auto;gap:8px}.day.day-link>span:last-child{grid-column:3}.day.day-link .pill{display:none}.day.day-link{min-height:62px}.return-link .btn{flex-shrink:0}}
 
+
+[hidden]{display:none!important}.gym-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gym-tools>div:first-child{grid-column:1/-1}.gym-action-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}.gym-file-label{position:relative;display:grid;place-items:center;cursor:pointer;margin:0;text-align:center;font-size:12px}.gym-file-label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.gym-protocol-row{padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.55}.gym-protocol-row:first-child{border-top:0}.gym-protocol-row b{display:block;color:var(--text);font-size:14px}.gym-report-note{font-size:12px;color:var(--soft);margin:4px 0;padding-left:9px;border-left:2px solid var(--line)}.gym-recommendation{font-size:12px;margin:6px 0;padding:8px;border-radius:10px;background:#1f2420;color:var(--soft)}.gym-recommendation.up{color:var(--green)}.gym-recommendation.down{color:var(--orange);background:#292217}.gym-set-note,.gym-rule-inline{margin:8px 0 0;padding:9px 10px;background:#171719;border:1px solid var(--line);border-radius:11px;font-size:11.5px;color:var(--soft);width:100%}.gym-set-note summary,.gym-rule-inline summary{cursor:pointer;color:var(--green);font-weight:750}.gym-set-note ul{padding-left:18px;margin:8px 0 0;line-height:1.45}.gym-rule-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}.gym-rule-grid input{width:100%;min-width:0;padding:6px;font-size:14px;min-height:37px}.gym-rule-grid button{grid-column:1/-1}.gym-overwrite{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:12px;color:var(--soft);line-height:1.4}.gym-overwrite input{width:20px;min-height:20px;height:20px;flex-shrink:0;accent-color:var(--green)}.gym-rule-inline a{color:var(--blue)}.gym-report-note:empty{display:none}
+
 </style>
 </head>
 <body>
@@ -208,8 +211,26 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
   <section id="training" class="view">
     <div class="eyebrow">Cloud-synchronisiert</div><h1>Training</h1>
 
+    <div class="card flat gym-tools">
+      <div><div class="eyebrow">Gym-Videoanalyse</div><h3>Focus → FitPlan</h3><div class="tiny muted">Videos lokal auswerten, Ergebnisse zuordnen und nach bestätigter Speicherung freigeben.</div></div>
+      <a class="btn secondary gym-action-link" href="https://timpollo.github.io/FocusApp-/">Focus öffnen ›</a>
+      <label class="btn ghost gym-file-label">Ergebnisdatei importieren<input id="gymImportFile" type="file" accept=".json,application/json"></label>
+    </div>
+    <div id="gymImportPanel" class="card flat" hidden>
+      <div class="eyebrow">Videoanalyse importieren</div><h2 id="gymImportTitle"></h2>
+      <div id="gymImportList"></div>
+      <label for="gymImportDate">Trainingsdatum bei Bedarf korrigieren</label><input id="gymImportDate" type="date">
+      <label class="gym-overwrite"><input id="gymOverwrite" type="checkbox"> Bereits abweichend eingetragene Wiederholungen ersetzen (Gewichte bleiben erhalten)</label>
+      <button id="gymImportAccept" class="btn full">Auswertungen und Wdh. speichern</button>
+    </div>
+    <div id="gymImportStatus" class="statusline" aria-live="polite"></div>
+    <div id="gymReport" class="card flat" hidden>
+      <div class="eyebrow">Session-Protokoll</div><h2 id="gymReportTitle"></h2><div id="gymReportList"></div>
+      <a id="gymReturnToFocus" class="btn secondary full gym-action-link" href="https://timpollo.github.io/FocusApp-/" hidden>Zu Focus zurück · bestätigte Videos freigeben ›</a>
+    </div>
     <div class="segmented" id="workoutTabs"></div>
     <div class="card"><div class="workout-head"><div><div class="eyebrow" id="workoutCode"></div><h2 id="workoutTitle"></h2></div><span class="pill white" id="workoutDay"></span></div><div id="workoutExtra"></div><div id="warmupRoot"></div><div id="exerciseList"></div><div class="savebar" id="workoutSavebar"><button id="finishWorkoutBtn" class="btn full">Training abschließen</button><div class="save-note">Nur eingetragene Sätze werden abgeschlossen. Beim zweiten Satz oder optionalen Übungen darfst du die Eingaben leer lassen.</div></div></div>
+    <div class="card flat"><div class="eyebrow">Satzprotokolle</div><h3>Auswertung abrufen</h3><div class="progress-selector"><div><label>Trainingsdatum</label><input id="gymReportDate" type="date"></div><div><label>Trainingstag</label><select id="gymReportDay"></select></div></div><div class="row wrap" style="margin-top:10px"><button id="gymReportLoad" class="btn secondary">Protokoll anzeigen</button><button id="gymReportOpen" class="btn ghost">Heutigen Satzbericht</button></div><details class="gym-rule-inline"><summary>Wie wird die Last empfohlen?</summary><p class="tiny muted">Für Grundübungen standardmäßig 8–10 Wdh., Erhöhung ab 11 sauberen Wdh. in allen absolvierten Sätzen, Reduktion bei weniger als 6. Isolationen haben je nach Übung andere Zielbereiche. Regeln sind pro Übung einstellbar. Die Analyse misst Bewegung und kann weder Muskelversagen noch Schmerz noch Muskelwachstum sicher feststellen.</p><p class="tiny"><a href="https://www.evogennutrition.com/blogs/news/increase-the-weight" target="_blank" rel="noopener">Hany Rambod · Gewicht steigern</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/33433148/" target="_blank" rel="noopener">Last und Hypertrophie · Meta-Analyse</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/25601394/" target="_blank" rel="noopener">Wiederholungsdauer</a></p></details></div>
     <div class="card flat return-link"><div><div class="eyebrow">Bei Bedarf</div><h3 style="margin:5px 0">14-Tage-Wiedereinstieg</h3><span id="returnLinkBadge" class="pill">nicht aktiv</span></div><button id="openReturnBtn" class="btn secondary">Öffnen ›</button></div>
   </section>
 
@@ -299,6 +320,7 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
   <button class="tab" data-view="bodyweight"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M6 7.5h12"></path><path d="M4.5 9a4.5 4.5 0 0 1 4.5-4.5h6A4.5 4.5 0 0 1 19.5 9v6a4.5 4.5 0 0 1-4.5 4.5H9A4.5 4.5 0 0 1 4.5 15Z"></path><path d="M12 9.5l2 2"></path></svg></span><span>Gewicht</span></button>
   <button class="tab" data-view="progress"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M5 19V9"></path><path d="M12 19V5"></path><path d="M19 19v-7"></path></svg></span><span>Fortschritt</span></button>
 </nav>
+<script src="gym-fitplan.js"></script>
 <script>
 const SUPABASE_URL="https://korenyaxchoojrsenypc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_mAzRO8wGgj9hh3ZW3TdNCw_gHiEH088";
@@ -1241,7 +1263,7 @@ async function boot(){
   document.getElementById("loginScreen").classList.add("hidden");document.getElementById("accountName").textContent=user.user_metadata?.user_name||user.email||"GitHub";syncStatus("Cloud verbunden","ok");
   renderHome();await hydrateBodyInputs(today);await renderTraining();await renderBodyweight();initProgressSelectors();await renderProgress();await retryPendingCache();await retryPendingBodyWeights();
 }
-sb.auth.onAuthStateChange(async(_event,session)=>{user=session?.user||null;if(user){document.getElementById("loginScreen").classList.add("hidden");document.getElementById("accountName").textContent=user.user_metadata?.user_name||user.email||"GitHub";renderHome();await hydrateBodyInputs(dateKey());await renderBodyweight();initProgressSelectors();await renderProgress()}else document.getElementById("loginScreen").classList.remove("hidden")});
+sb.auth.onAuthStateChange(async(_event,session)=>{user=session?.user||null;if(user){document.getElementById("loginScreen").classList.add("hidden");document.getElementById("accountName").textContent=user.user_metadata?.user_name||user.email||"GitHub";renderHome();await hydrateBodyInputs(dateKey());await renderBodyweight();initProgressSelectors();await renderProgress();setTimeout(()=>FitGym.afterLogin(),0)}else document.getElementById("loginScreen").classList.remove("hidden")});
 
 function renderHome(){
   const now=new Date(),today=currentSchedule();
@@ -1282,7 +1304,7 @@ function renderWarmup(code){
   root.innerHTML=`<details class="warmup-box"><summary>Aufwärmen · ${state.filter(Boolean).length}/${w.warmup.length} erledigt</summary><div class="notice">Leichte Vorbereitungssätze zählen nicht als Arbeitssätze.</div>${w.warmup.map((x,i)=>`<label class="warmup-item"><input class="warmup-check" type="checkbox" data-i="${i}" ${state[i]?"checked":""}><span>${escapeHtml(x)}</span></label>`).join("")}</details>`;
   root.querySelectorAll(".warmup-check").forEach(cb=>cb.onchange=()=>{const s=getWarmupState(code);s[Number(cb.dataset.i)]=cb.checked;setWarmupState(code,s);root.querySelector("summary").textContent=`Aufwärmen · ${s.filter(Boolean).length}/${w.warmup.length} erledigt`});
 }
-async function loadTodayRows(code){const {data,error}=await sb.from("training_entries").select("exercise_index,set_number,weight,reps,completed,updated_at").eq("session_date",dateKey()).eq("workout_code",code);if(error)throw error;const map={};(data||[]).forEach(r=>map[`${r.exercise_index}:${r.set_number}`]=r);return map}
+async function loadTodayRows(code){const {data,error}=await sb.from("training_entries").select("exercise_index,set_number,exercise_name,weight,reps,completed,updated_at").eq("session_date",dateKey()).eq("workout_code",code);if(error)throw error;const map={};(data||[]).forEach(r=>map[`${r.exercise_index}:${r.set_number}`]=r);return map}
 async function loadPreviousRows(code){
   const sources=new Map();
   for(const [otherCode,workout] of Object.entries(WORKOUTS)){
@@ -1299,7 +1321,7 @@ async function loadPreviousRows(code){
     }
   }
   const rowsByCode=new Map(await Promise.all([...sources].map(async([sourceCode,ids])=>{
-    const {data,error}=await sb.from("training_entries").select("session_date,exercise_index,set_number,weight,reps").eq("workout_code",sourceCode).in("exercise_index",[...ids]).eq("completed",true).lt("session_date",dateKey()).order("session_date",{ascending:false}).limit(300);
+    const {data,error}=await sb.from("training_entries").select("session_date,exercise_index,set_number,exercise_name,weight,reps").eq("workout_code",sourceCode).in("exercise_index",[...ids]).eq("completed",true).lt("session_date",dateKey()).order("session_date",{ascending:false}).limit(300);
     if(error)throw error;
     return [sourceCode,data||[]];
   })));
@@ -1352,9 +1374,9 @@ async function renderTraining(){
   const cache=readCache(code);
   list.innerHTML=w.exercises.map((ex,ei)=>{
     const dbi=exerciseDbIndex(code,ei);
-    return `<div class="exercise"><div class="exercise-tips-inline"><div><div class="exercise-title">${ei+1}. ${escapeHtml(ex.name)}</div><div class="cue">${escapeHtml(ex.cue)}${ex.optional?' · <span class="pill orange">optional</span>':""}</div></div><details class="exercise-tips"><summary aria-label="Ausführung: ${escapeAttr(ex.name)}"></summary><ul>${ex.cues.map(c=>`<li>${escapeHtml(c)}</li>`).join("")}</ul></details></div>${ex.sets.map((_,si)=>{
-      const key=`${dbi}:${si+1}`,prev=previous[key]||seedPrevious(code,ei,si),cloud=today[key],local=cache[key],current=local?.pending?local:(cloud||local||null),valueW=current?.weight??"",valueR=current?.reps??"",cmp=compare(prev.weight,prev.reps,valueW,valueR);
-      return `<div class="set" data-e="${dbi}" data-s="${si+1}" data-display-e="${ei}" data-completed="${cloud?.completed?"true":"false"}"><div class="set-head"><span class="set-name">Satz ${si+1}</span><span class="compare ${cmp.cls}">${cmp.text}</span></div><div class="last">Letztes Training (${escapeHtml(prev.source)}): <b>${escapeHtml(prev.weight||"–")} × ${escapeHtml(prev.reps||"–")}</b>${prev.weight||prev.reps?'<button type="button" class="btn ghost small apply-previous">Übernehmen</button>':""}</div><div class="inputs"><div><label>Gewicht / Stack</label><input aria-label="${escapeAttr(ex.name+" Satz "+(si+1)+" Gewicht")}" class="weight" type="text" value="${escapeAttr(valueW)}"></div><div><label>Wiederholungen</label><input aria-label="${escapeAttr(ex.name+" Satz "+(si+1)+" Wiederholungen")}" class="reps" type="text" value="${escapeAttr(valueR)}"></div></div></div>`;
+    return `<div class="exercise"><div class="exercise-tips-inline"><div><div class="exercise-title">${ei+1}. ${escapeHtml(ex.name)}</div><div class="cue">${escapeHtml(FitGym.cue(ex))}${ex.optional?' · <span class="pill orange">optional</span>':""}</div></div><details class="exercise-tips"><summary aria-label="Ausführung: ${escapeAttr(ex.name)}"></summary><ul>${ex.cues.map(c=>`<li>${escapeHtml(c)}</li>`).join("")}</ul></details></div>${FitGym.ruleInputs(ex)}${ex.sets.map((_,si)=>{
+      const key=`${dbi}:${si+1}`,prev=previous[key]||seedPrevious(code,ei,si),cloud=today[key],local=cache[key],current=local?.pending?local:(cloud||local||null),valueW=current?.weight??"",valueR=current?.reps??"",cmp=compare(prev.weight,prev.reps,valueW,valueR),meta=FitGym.noteFromRow(cloud,dateKey(),code,dbi,si+1),prevMeta=FitGym.decodeMeta(prev.exercise_name);
+      return `<div class="set" data-e="${dbi}" data-s="${si+1}" data-display-e="${ei}" data-completed="${cloud?.completed?"true":"false"}"><div class="set-head"><span class="set-name">Satz ${si+1}</span><span class="compare ${cmp.cls}">${cmp.text}</span></div><div class="last">Letztes Training (${escapeHtml(prev.source)}): <b>${escapeHtml(prev.weight||"–")} × ${escapeHtml(prev.reps||"–")}</b>${prev.weight||prev.reps?'<button type="button" class="btn ghost small apply-previous">Übernehmen</button>':""}</div><div class="inputs"><div><label>Gewicht / Stack</label><input aria-label="${escapeAttr(ex.name+" Satz "+(si+1)+" Gewicht")}" class="weight" type="text" value="${escapeAttr(valueW)}"></div><div><label>Wiederholungen</label><input aria-label="${escapeAttr(ex.name+" Satz "+(si+1)+" Wiederholungen")}" class="reps" type="text" value="${escapeAttr(valueR)}"></div></div>${FitGym.noteHtml(meta)}${!meta&&prevMeta?FitGym.noteHtml(prevMeta,"Letzte Videoanalyse"):""}</div>`;
     }).join("")}</div>`;
   }).join("");
   list.querySelectorAll(".set").forEach(el=>{
@@ -1372,6 +1394,7 @@ async function renderTraining(){
     const flush=()=>{if(readCache(code)[`${dbi}:${sn}`]?.pending)flushCloudSave(code,dbi,sn,el)};
     weightInput.addEventListener("blur",flush);repsInput.addEventListener("blur",flush);
   });
+  FitGym.bindRules(list);
   document.getElementById("finishWorkoutBtn").onclick=finishWorkout;
   savebar.hidden=false;
 }
@@ -1400,7 +1423,15 @@ async function performCloudSaveSet(code,ei,sn,weight,reps,completed=false){
   const exercise=exerciseByDbIndex(code,ei);
   if(!exercise)return false;
   const key=`${ei}:${sn}`,cached=readCache(code)[key];
-  const row={user_id:user.id,session_date:dateKey(),workout_code:code,exercise_index:ei,exercise_name:exercise.name,set_number:sn,weight,reps,completed:!!completed&&!!reps,updated_at:new Date().toISOString()};
+  let note=FitGym.getMeta(dateKey(),code,ei,sn);
+  if(!note){
+    try{
+      const {data:prior,error:readError}=await sb.from("training_entries").select("exercise_name").eq("user_id",user.id).eq("session_date",dateKey()).eq("workout_code",code).eq("exercise_index",ei).eq("set_number",sn).maybeSingle();
+      if(readError)throw readError;
+      note=FitGym.noteFromRow(prior,dateKey(),code,ei,sn);
+    }catch(error){syncStatus("Lokal gespeichert • Cloud-Fehler","err");return false}
+  }
+  const row={user_id:user.id,session_date:dateKey(),workout_code:code,exercise_index:ei,exercise_name:FitGym.nameWithMeta(exercise.name,note),set_number:sn,weight,reps,completed:!!completed&&!!reps,updated_at:new Date().toISOString()};
   let error;
   try{({error}=await sb.from("training_entries").upsert(row,{onConflict:"user_id,session_date,workout_code,exercise_index,set_number"}))}catch(e){error=e}
   const c=readCache(code),current=c[key];
@@ -1444,6 +1475,7 @@ async function finishWorkout(){
     syncStatus("Training abgeschlossen","ok");
     alert("Training gespeichert. Nur deine eingetragenen Sätze wurden abgeschlossen.");
     if(selectedWorkout===code)await renderTraining();
+    await FitGym.refreshReport(dateKey(),code);
     if(document.getElementById("progress").classList.contains("active"))await renderProgress();
   }finally{btn.disabled=false}
 }
@@ -1475,7 +1507,7 @@ async function fetchExerciseRows(code,ei){
   const sources=[{code:baseCode,dbIndex:dbi},...(ex.legacySources||[])];
   const rows=[];
   for(const src of sources){
-    const {data,error}=await sb.from("training_entries").select("session_date,set_number,weight,reps,completed,updated_at").eq("workout_code",src.code).eq("exercise_index",src.dbIndex).eq("completed",true).order("session_date",{ascending:true}).order("set_number",{ascending:true}).limit(1000);
+    const {data,error}=await sb.from("training_entries").select("session_date,set_number,exercise_name,weight,reps,completed,updated_at").eq("workout_code",src.code).eq("exercise_index",src.dbIndex).eq("completed",true).order("session_date",{ascending:true}).order("set_number",{ascending:true}).limit(1000);
     if(error)throw error;
     rows.push(...(data||[]));
   }
@@ -1488,7 +1520,7 @@ function inferLoadType(rows){for(const r of rows){const p=parseLoad(r.weight);if
 function buildSetDatasets(rows,kind,loadType){const grouped=groupByDate(rows),dates=Object.keys(grouped).sort(),maxSet=Math.max(0,...rows.map(r=>Number(r.set_number)||0)),palette=["#73e0a1","#77aef2","#f1a267","#b494f4"];const datasets=[];for(let s=1;s<=maxSet;s++){const rawWeights=[];const data=dates.map(d=>{const r=grouped[d].find(x=>Number(x.set_number)===s);if(!r){rawWeights.push("");return null}rawWeights.push(r.weight||"");if(kind==="reps")return parseReps(r.reps);const p=parseLoad(r.weight);if(!p||p.type!==loadType||p.value==null)return null;return p.value});datasets.push({label:`Satz ${s}`,data,rawWeights,borderColor:palette[(s-1)%palette.length],backgroundColor:palette[(s-1)%palette.length],tension:.2,pointRadius:3,spanGaps:true})}return{dates,datasets}}
 async function renderProgress(){if(!user)return;if(!document.getElementById("progressWorkoutSelect").options.length)initProgressSelectors();document.getElementById("progressWorkoutSelect").value=progressWorkout;fillProgressExerciseSelect();let rows=[];try{rows=await fetchExerciseRows(progressWorkout,progressExercise)}catch(e){syncStatus("Fortschritt konnte nicht geladen werden","err")}const grouped=groupByDate(rows),dates=Object.keys(grouped).sort(),lastDay=dates.at(-1),lastRows=lastDay?grouped[lastDay]:[],last=lastRows[0];document.getElementById("progressSessions").textContent=String(dates.length);document.getElementById("progressLastLoad").textContent=last?.weight||"–";document.getElementById("progressLastReps").textContent=last?.reps||"–";let trend="–";if(dates.length>=2){const firstDay=dates[0],first=grouped[firstDay][0],a=parseLoad(first?.weight),b=parseLoad(last?.weight),ar=parseReps(first?.reps),br=parseReps(last?.reps);if(a&&b&&a.type===b.type&&a.value!=null&&b.value!=null){const delta=b.value-a.value;trend=delta>0?"↑ Last":delta<0?"↓ Last":((br??0)>(ar??0)?"↑ Wdh.":"→ stabil")}else if(ar!=null&&br!=null)trend=br>ar?"↑ Wdh.":br<ar?"↓ Wdh.":"→ stabil"}document.getElementById("progressTrend").textContent=trend;renderExerciseCharts(rows);renderExerciseHistory(grouped);await renderHistory()}
 function renderExerciseCharts(rows){if(loadChart){loadChart.destroy();loadChart=null}if(repsChart){repsChart.destroy();repsChart=null}const loadType=inferLoadType(rows),loadEmpty=document.getElementById("loadChartEmpty"),repsEmpty=document.getElementById("repsChartEmpty");if(loadType==="none"){loadEmpty.classList.add("show");document.getElementById("loadChartUnit").textContent="keine numerische Last"}else{loadEmpty.classList.remove("show");document.getElementById("loadChartUnit").textContent=loadType==="kg"?"kg":"Stack-Stufe (P)";const x=buildSetDatasets(rows,"load",loadType);loadChart=new Chart(document.getElementById("loadChart"),{type:"line",data:{labels:x.dates.map(fmtShortDate),datasets:x.datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#b9b9c0"}},tooltip:{callbacks:{label:c=>{const raw=c.dataset.rawWeights?.[c.dataIndex]||"";return`${c.dataset.label}: ${raw||c.parsed.y}`}}}},scales:{x:{grid:{color:"rgba(255,255,255,.04)"},ticks:{color:"#96969e",maxTicksLimit:8}},y:{grid:{color:"rgba(255,255,255,.06)"},ticks:{color:"#96969e"},title:{display:true,text:loadType==="kg"?"kg":"Stack-Stufe (P)",color:"#96969e"}}}}})}const r=buildSetDatasets(rows,"reps",loadType);const hasReps=r.datasets.some(ds=>ds.data.some(v=>v!=null));if(!hasReps){repsEmpty.classList.add("show")}else{repsEmpty.classList.remove("show");repsChart=new Chart(document.getElementById("repsChart"),{type:"line",data:{labels:r.dates.map(fmtShortDate),datasets:r.datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#b9b9c0"}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y} Wdh.`}}},scales:{x:{grid:{color:"rgba(255,255,255,.04)"},ticks:{color:"#96969e",maxTicksLimit:8}},y:{beginAtZero:false,grid:{color:"rgba(255,255,255,.06)"},ticks:{color:"#96969e",precision:0},title:{display:true,text:"Wiederholungen",color:"#96969e"}}}}})}}
-function renderExerciseHistory(grouped){const root=document.getElementById("exerciseHistoryList"),dates=Object.keys(grouped).sort().reverse();if(!dates.length){root.innerHTML='<div class="empty">Für diese Übung gibt es noch keine gespeicherten Trainingseinträge.</div>';return}root.innerHTML=dates.slice(0,20).map(d=>`<div class="progress-row"><div class="progress-date">${fmtDate(d)}</div><div class="progress-sets">${grouped[d].sort((a,b)=>a.set_number-b.set_number).map(r=>`<span class="set-chip">S${r.set_number}: ${escapeHtml(r.weight||"–")} × ${escapeHtml(r.reps||"–")}</span>`).join("")}</div></div>`).join("")}
+function renderExerciseHistory(grouped){const root=document.getElementById("exerciseHistoryList"),dates=Object.keys(grouped).sort().reverse();if(!dates.length){root.innerHTML='<div class="empty">Für diese Übung gibt es noch keine gespeicherten Trainingseinträge.</div>';return}root.innerHTML=dates.slice(0,20).map(d=>`<div class="progress-row"><div class="progress-date">${fmtDate(d)}</div><div class="progress-sets">${grouped[d].sort((a,b)=>a.set_number-b.set_number).map(r=>`<span class="set-chip">S${r.set_number}: ${escapeHtml(r.weight||"–")} × ${escapeHtml(r.reps||"–")}</span>${FitGym.noteHtml(FitGym.decodeMeta(r.exercise_name))}`).join("")}</div></div>`).join("")}
 async function renderHistory(){if(!user)return;const root=document.getElementById("historyList"),codes=Object.keys(WORKOUTS);const{data,error}=await sb.from("training_entries").select("session_date,workout_code,exercise_index,set_number").eq("completed",true).in("workout_code",codes).order("session_date",{ascending:false}).limit(1000);if(error){root.innerHTML='<div class="empty">Verlauf konnte nicht geladen werden.</div>';return}if(!data?.length){root.innerHTML='<div class="empty">Noch keine abgeschlossene Einheit in der Cloud gespeichert.</div>';return}const sessions={};data.forEach(r=>{const k=`${r.session_date}|${r.workout_code}`;sessions[k]=sessions[k]||{date:r.session_date,code:r.workout_code,count:0};sessions[k].count++});root.innerHTML=Object.values(sessions).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20).map(s=>`<div class="history-item"><b>${s.code} · ${escapeHtml(WORKOUTS[s.code]?.day||s.code)}</b><div class="tiny muted">${fmtDate(s.date)} · ${s.count} Sätze</div></div>`).join("")}
 
 document.getElementById("forceSyncBtn").onclick=async()=>{syncStatus("Synchronisiere…");await retryPendingCache();await retryPendingBodyWeights();if(document.getElementById("training").classList.contains("active"))await renderTraining();await renderBodyweight();await renderProgress();syncStatus("Cloud aktuell","ok")};
@@ -1606,8 +1638,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeExerciseVideo()
 
 function initWellnessFeatures(){renderPostureRoutine();renderReturnPlan()}
 initWellnessFeatures();
+FitGym.initialize();
 
-boot();
+boot().then(()=>FitGym.afterLogin());
 </script>
 </body>
 </html>
