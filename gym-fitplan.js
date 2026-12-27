@@ -248,7 +248,7 @@ async function applyPending(){
    const key=group.idx+':'+group.set,old=currentRow(cloud,cache,key),ex=exerciseFor(batch.code,group.idx);
    const existingMeta=decodeMeta(old?.exercise_name)||getMeta(batch.date,batch.code,group.idx,group.set);
    // Idempotent re-import after navigation, retry or partial success.
-   if(cloud.get(key)?.completed&&existingMeta&&group.entries.every(e=>existingMeta.clips.includes(e.i))&&!conflict(old,group,batch.code)&&(old?.weight||!group.entries.some(e=>e.w))){
+   if(cloud.get(key)?.completed&&existingMeta&&group.entries.every(e=>existingMeta.items?.some(item=>item.i===e.i&&JSON.stringify(item)===JSON.stringify(e)))&&!conflict(old,group,batch.code)&&(old?.weight||!group.entries.some(e=>e.w))){
     ack.push(...group.entries.map(e=>e.i));continue;
    }
    if(conflict(old,group,batch.code)&&!overwrite){failures.push(ex.name+' Satz '+group.set+': vorhandene Wdh. weichen ab');continue}
@@ -268,8 +268,16 @@ async function applyPending(){
     ack.push(...group.entries.map(e=>e.i));
    }catch(error){failures.push(ex.name+' Satz '+group.set+': '+(error.message||'Cloud-Fehler'))}
   }
-  if(ack.length)receipt(batch,ack);
-  if(failures.length){status.textContent=ack.length+' Videos bestätigt; '+failures.length+' Sätze offen. '+failures.join(' · ')+' · Nur bestätigte Videos werden freigegeben.'}
+  if(!failures.length&&ack.length===batch.entries.length){
+   const confirmed=await rowsFor(batch.date,batch.code);
+   for(const group of groups){
+    const row=confirmed.get(group.idx+':'+group.set),meta=decodeMeta(row?.exercise_name);
+    if(!row?.completed||conflict(row,group,batch.code)||!group.entries.every(e=>meta?.items?.some(item=>item.i===e.i&&JSON.stringify(item)===JSON.stringify(e))))
+     throw Error('Bestätigung der vollständigen Einheit fehlt.');
+   }
+   receipt(batch,ack);
+  }
+  if(failures.length){status.textContent=ack.length+' Videos bestätigt; '+failures.length+' Sätze offen. '+failures.join(' · ')+' · Alle Videos bleiben bis zur vollständigen Bestätigung erhalten.'}
   else {status.textContent=ack.length+' Videos gespeichert und zur Freigabe bestätigt. Gewichte wurden beibehalten.';localStorage.removeItem(PENDING);pending=null;btn.hidden=true;$('gymImportPanel').hidden=true}
   await refreshReport(batch.date,batch.code);
   if(batch.date===dateKey()){selectedWorkout=batch.code;await switchView('training')}else if(selectedWorkout===batch.code)await renderTraining();
