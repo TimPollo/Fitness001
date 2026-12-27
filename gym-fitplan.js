@@ -64,7 +64,7 @@ function validate(batch,draft=false){
   for(const s of side==='both'?['L','R']:[side]){const k=row.e+':'+row.s+':'+s;if(sides.has(k))throw Error('Doppelte Satzzuordnung.');sides.add(k)}
   return {i:row.i,e:row.e,s:row.s,side,r:row.r,q:['hoch','prüfen','unzureichend','manuell'].includes(row.q)?row.q:'prüfen',src:['pose','pose-position','fixture','manual'].includes(row.src)?row.src:'manual',n:Array.isArray(row.n)?row.n.filter(n=>typeof n==='string').slice(0,4).map(n=>n.slice(0,300)):[],t:Number.isFinite(row.t)?Math.max(0,Math.min(60,row.t)):null,rom:row.rom===true,m:Number.isFinite(row.m)?Math.max(0,Math.min(180,row.m)):null,corrected:row.corrected===true,w:typeof row.w==='string'?row.w.slice(0,80):''};
  });
- return {v:1,id:batch.id,date:batch.date,code:batch.code,entries};
+ return {v:1,film:batch.film===true,id:batch.id,date:batch.date,code:batch.code,entries};
 }
 function groupEntries(batch){
  const groups=new Map();
@@ -314,11 +314,13 @@ async function applyPending(){
     if(!row?.completed||conflict(row,group,batch.code)||!group.entries.every(e=>meta?.items?.some(item=>item.i===e.i&&JSON.stringify(item)===JSON.stringify(e))))
      throw Error('Bestätigung der vollständigen Einheit fehlt.');
    }
-   receipt(batch,ack);
+   if(batch.film)$('gymReturnToFocus').hidden=true;
+   else receipt(batch,ack);
   }
   if(failures.length){status.textContent=ack.length+' Videos bestätigt; '+failures.length+' Sätze offen. '+failures.join(' · ')+' · Alle Videos bleiben bis zur vollständigen Bestätigung erhalten.'}
-  else {status.textContent=ack.length+' Videos gespeichert und zur Freigabe bestätigt. Gewichte wurden beibehalten.';localStorage.removeItem(PENDING);pending=null;btn.hidden=true;$('gymImportPanel').hidden=true}
+  else {status.textContent=ack.length+' Aufnahmen ausgewertet. Satzdaten gespeichert und geprüft.'+(batch.film?' Die Aufnahmen kannst du jetzt in FocusFrame löschen.':'');localStorage.removeItem(PENDING);pending=null;btn.hidden=true;$('gymImportPanel').hidden=true}
   await refreshReport(batch.date,batch.code);
+  if(!failures.length)$('gymReport').scrollIntoView?.({block:'start'});
   if(batch.date===dateKey()){selectedWorkout=batch.code;await switchView('training')}else if(selectedWorkout===batch.code)await renderTraining();
  }catch(error){status.textContent='Import konnte nicht abgeschlossen werden: '+error.message+' · Videos bleiben erhalten.'}
  finally{importing=false;btn.disabled=false}
@@ -360,6 +362,7 @@ async function analyzeBundle(file){
 function initialize(){
  capture();
  $('gymPaste').onclick=async()=>{
+  if(pending&&!confirm('Die noch offenen Eingaben durch ein anderes Training ersetzen?'))return;
   if(window.webkit?.messageHandlers?.pasteFilm){window.webkit.messageHandlers.pasteFilm.postMessage('paste');return}
   try{const value=await navigator.clipboard.readText();loadText(value)}catch{$('gymPasteBox').hidden=false;$('gymPasteText').focus()}};
  $('gymPasteAccept').onclick=()=>{try{loadText($('gymPasteText').value);$('gymPasteBox').hidden=true}catch(e){$('gymImportStatus').textContent=e.message}};
