@@ -1337,8 +1337,8 @@ document.getElementById("returnBackBtn").onclick=()=>switchView("training");
 
 function renderWorkoutTabs(){
   const root=document.getElementById("workoutTabs");
-  root.innerHTML=WEEK.map(x=>`<button type="button" class="${x.code===selectedWorkout?"active":""}" aria-pressed="${x.code===selectedWorkout}" data-code="${x.code}"><span class="workout-tab-day">${x.day.slice(0,2)}</span><span class="workout-tab-code">${escapeHtml(x.type==="workout"?x.code:x.type==="cardio"?"Cardio":"Pause")}</span></button>`).join("");
-  root.querySelectorAll("button").forEach(b=>b.onclick=async()=>{selectedWorkout=b.dataset.code;await renderTraining()});
+  root.innerHTML=WEEK.map(x=>`<button type="button" class="${x.code===selectedWorkout?"active":""}" aria-pressed="${x.code===selectedWorkout}" data-code="${x.code}" aria-label="${escapeAttr(x.day+" · "+x.title)}"><span class="workout-tab-day">${x.day.slice(0,2)}</span><span class="workout-tab-code">${escapeHtml(x.type==="workout"?x.code:x.type==="cardio"?"Cardio":"Pause")}</span></button>`).join("");
+  root.querySelectorAll("button").forEach(b=>b.onclick=async()=>{selectedWorkout=b.dataset.code;const report=document.getElementById("gymReport");if(report)report.open=false;await renderTraining()});
   root.querySelector(".active")?.scrollIntoView?.({block:"nearest",inline:"nearest"});
 }
 function renderWarmup(code){
