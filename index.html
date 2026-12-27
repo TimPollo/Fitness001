@@ -212,9 +212,9 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
     <div class="eyebrow">Cloud-synchronisiert</div><h1>Training</h1>
 
     <div class="card flat gym-tools">
-      <div><div class="eyebrow">Gym-Videoanalyse</div><h3>Focus → FitPlan</h3><div class="tiny muted">Videos lokal auswerten, Ergebnisse zuordnen und nach bestätigter Speicherung freigeben.</div></div>
+      <div><div class="eyebrow">Gym-Videoanalyse</div><h3>Focus → ProteinMilch · V4</h3><div class="tiny muted">Eine ganze Gym-Session importieren. Videos werden lokal ausgewertet, Wiederholungen und Hinweise werden allen Sätzen zugeordnet.</div></div>
       <a class="btn secondary gym-action-link" href="https://timpollo.github.io/FocusApp-/">Focus öffnen ›</a>
-      <label class="btn ghost gym-file-label">Ergebnisdatei importieren<input id="gymImportFile" type="file" accept=".json,application/json"></label>
+      <label class="btn secondary gym-file-label">Session-Datei öffnen (.focusgym / JSON)<input id="gymImportFile" type="file" accept=".focusgym,.json,application/json,application/octet-stream"></label><button id="gymPaste" type="button" class="btn secondary">Kopierte Ergebnisse einfügen</button><div id="gymPasteBox" hidden><textarea id="gymPasteText" rows="3" placeholder="Kopierte Session-Ergebnisse hier einfügen"></textarea><button id="gymPasteAccept" type="button" class="btn secondary">Ergebnisse laden</button></div>
     </div>
     <div id="gymImportPanel" class="card flat" hidden>
       <div class="eyebrow">Videoanalyse importieren</div><h2 id="gymImportTitle"></h2>
@@ -320,7 +320,8 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
   <button class="tab" data-view="bodyweight"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M6 7.5h12"></path><path d="M4.5 9a4.5 4.5 0 0 1 4.5-4.5h6A4.5 4.5 0 0 1 19.5 9v6a4.5 4.5 0 0 1-4.5 4.5H9A4.5 4.5 0 0 1 4.5 15Z"></path><path d="M12 9.5l2 2"></path></svg></span><span>Gewicht</span></button>
   <button class="tab" data-view="progress"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M5 19V9"></path><path d="M12 19V5"></path><path d="M19 19v-7"></path></svg></span><span>Fortschritt</span></button>
 </nav>
-<script src="gym-fitplan.js"></script>
+<script src="gym-analysis.js?v=4"></script>
+<script src="gym-fitplan.js?v=4"></script>
 <script>
 const SUPABASE_URL="https://korenyaxchoojrsenypc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_mAzRO8wGgj9hh3ZW3TdNCw_gHiEH088";
@@ -1321,7 +1322,7 @@ async function loadPreviousRows(code){
     }
   }
   const rowsByCode=new Map(await Promise.all([...sources].map(async([sourceCode,ids])=>{
-    const {data,error}=await sb.from("training_entries").select("session_date,exercise_index,set_number,exercise_name,weight,reps").eq("workout_code",sourceCode).in("exercise_index",[...ids]).eq("completed",true).lt("session_date",dateKey()).order("session_date",{ascending:false}).limit(300);
+    const {data,error}=await sb.from("training_entries").select("session_date,exercise_index,set_number,exercise_name,weight,reps").eq("workout_code",sourceCode).in("exercise_index",[...ids]).lt("session_date",dateKey()).order("session_date",{ascending:false}).limit(300);
     if(error)throw error;
     return [sourceCode,data||[]];
   })));
@@ -1333,7 +1334,7 @@ async function loadPreviousRows(code){
     }
     options.push(...(ex.legacySources||[]));
     const matches=options.flatMap(src=>(rowsByCode.get(src.code)||[]).filter(r=>r.exercise_index===src.dbIndex).map(r=>({...r,sourceCode:src.code,legacy:src.dbIndex!==ex.dbIndex})));
-    const latest=matches.sort((a,b)=>b.session_date.localeCompare(a.session_date))[0];
+    const latest=matches.filter(r=>r.weight||r.reps).sort((a,b)=>b.session_date.localeCompare(a.session_date))[0];
     if(!latest)continue;
     for(const row of matches.filter(r=>r.session_date===latest.session_date&&r.sourceCode===latest.sourceCode&&r.legacy===latest.legacy)){
       map[`${ex.dbIndex}:${row.set_number}`]={...row,source:`${fmtDate(row.session_date)}${row.legacy?" · früher":row.sourceCode!==code?" · "+row.sourceCode:""}`};
@@ -1341,7 +1342,7 @@ async function loadPreviousRows(code){
   }
   return map;
 }
-function seedPrevious(code,ei,si){return {weight:"",reps:"",source:"noch kein Eintrag"}}
+function seedPrevious(code,ei,si){const ex=WORKOUTS[code]?.exercises[ei],seed=ex?.sets?.[si];return {weight:seed?.[0]||"",reps:seed?.[1]||"",source:seed?.[0]?"Startwert":"noch kein Eintrag"}}
 function exerciseDbIndex(code,displayIndex){const ex=WORKOUTS[code].exercises[displayIndex];return ex?.dbIndex??displayIndex}
 function exerciseByDbIndex(code,dbIndex){
   return WORKOUTS[code]?.exercises.find(ex=>ex.dbIndex===dbIndex)||
@@ -1375,8 +1376,8 @@ async function renderTraining(){
   list.innerHTML=w.exercises.map((ex,ei)=>{
     const dbi=exerciseDbIndex(code,ei);
     return `<div class="exercise"><div class="exercise-tips-inline"><div><div class="exercise-title">${ei+1}. ${escapeHtml(ex.name)}</div><div class="cue">${escapeHtml(FitGym.cue(ex))}${ex.optional?' · <span class="pill orange">optional</span>':""}</div></div><details class="exercise-tips"><summary aria-label="Ausführung: ${escapeAttr(ex.name)}"></summary><ul>${ex.cues.map(c=>`<li>${escapeHtml(c)}</li>`).join("")}</ul></details></div>${FitGym.ruleInputs(ex)}${ex.sets.map((_,si)=>{
-      const key=`${dbi}:${si+1}`,prev=previous[key]||seedPrevious(code,ei,si),cloud=today[key],local=cache[key],current=local?.pending?local:(cloud||local||null),valueW=current?.weight??"",valueR=current?.reps??"",cmp=compare(prev.weight,prev.reps,valueW,valueR),meta=FitGym.noteFromRow(cloud,dateKey(),code,dbi,si+1),prevMeta=FitGym.decodeMeta(prev.exercise_name);
-      return `<div class="set" data-e="${dbi}" data-s="${si+1}" data-display-e="${ei}" data-completed="${cloud?.completed?"true":"false"}"><div class="set-head"><span class="set-name">Satz ${si+1}</span><span class="compare ${cmp.cls}">${cmp.text}</span></div><div class="last">Letztes Training (${escapeHtml(prev.source)}): <b>${escapeHtml(prev.weight||"–")} × ${escapeHtml(prev.reps||"–")}</b>${prev.weight||prev.reps?'<button type="button" class="btn ghost small apply-previous">Übernehmen</button>':""}</div><div class="inputs"><div><label>Gewicht / Stack</label><input aria-label="${escapeAttr(ex.name+" Satz "+(si+1)+" Gewicht")}" class="weight" type="text" value="${escapeAttr(valueW)}"></div><div><label>Wiederholungen</label><input aria-label="${escapeAttr(ex.name+" Satz "+(si+1)+" Wiederholungen")}" class="reps" type="text" value="${escapeAttr(valueR)}"></div></div>${FitGym.noteHtml(meta)}${!meta&&prevMeta?FitGym.noteHtml(prevMeta,"Letzte Videoanalyse"):""}</div>`;
+      const key=`${dbi}:${si+1}`,prev=previous[key]||seedPrevious(code,ei,si),cloud=today[key],local=cache[key],current=local?.pending?local:(cloud||local||null),valueW=current?.weight??prev.weight??"",valueR=current?.reps??"",cmp=compare(prev.weight,prev.reps,valueW,valueR),meta=FitGym.noteFromRow(cloud,dateKey(),code,dbi,si+1),prevMeta=FitGym.decodeMeta(prev.exercise_name);
+      return `<div class="set" data-e="${dbi}" data-s="${si+1}" data-display-e="${ei}" data-completed="${cloud?.completed?"true":"false"}"><div class="set-head"><span class="set-name">Satz ${si+1}</span><span class="compare ${cmp.cls}">${cmp.text}</span></div><div class="last">Letztes Training (${escapeHtml(prev.source)}): <b>${escapeHtml(prev.weight||"–")} × ${escapeHtml(prev.reps||"–")}</b>${prev.weight||prev.reps?'<button type="button" class="btn ghost small apply-previous">Übernehmen</button>':""}</div><div class="inputs"><div><label>Gewicht / Stack</label><input aria-label="${escapeAttr(ex.name+" Satz "+(si+1)+" Gewicht")}" class="weight" type="text" value="${escapeAttr(valueW)}"></div><div><label>Wiederholungen</label><input aria-label="${escapeAttr(ex.name+" Satz "+(si+1)+" Wiederholungen")}" class="reps" type="text" value="${escapeAttr(valueR)}"></div></div>${FitGym.noteHtml(meta)}${!meta&&prevMeta?FitGym.noteHtml(prevMeta,"Nächstes Mal beachten",true):""}</div>`;
     }).join("")}</div>`;
   }).join("");
   list.querySelectorAll(".set").forEach(el=>{

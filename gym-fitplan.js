@@ -62,7 +62,7 @@ function validate(batch){
   const side=ex.unilateral?row.side:'single';
   if(!['both','L','R','single'].includes(side)||ex.unilateral&&side==='single'||side==='both'&&row.r.length!==2||side!=='both'&&row.r.length!==1)throw Error('Ungültige Seitenzuordnung.');
   for(const s of side==='both'?['L','R']:[side]){const k=row.e+':'+row.s+':'+s;if(sides.has(k))throw Error('Doppelte Satzzuordnung.');sides.add(k)}
-  return {i:row.i,e:row.e,s:row.s,side,r:row.r,q:['hoch','prüfen','unzureichend','manuell'].includes(row.q)?row.q:'prüfen',src:['pose','pose-position','fixture','manual'].includes(row.src)?row.src:'manual',n:Array.isArray(row.n)?row.n.filter(n=>typeof n==='string').slice(0,4).map(n=>n.slice(0,300)):[],t:Number.isFinite(row.t)?Math.max(0,Math.min(60,row.t)):null,rom:row.rom===true,m:Number.isFinite(row.m)?Math.max(0,Math.min(180,row.m)):null,corrected:row.corrected===true};
+  return {i:row.i,e:row.e,s:row.s,side,r:row.r,q:['hoch','prüfen','unzureichend','manuell'].includes(row.q)?row.q:'prüfen',src:['pose','pose-position','fixture','manual'].includes(row.src)?row.src:'manual',n:Array.isArray(row.n)?row.n.filter(n=>typeof n==='string').slice(0,4).map(n=>n.slice(0,300)):[],t:Number.isFinite(row.t)?Math.max(0,Math.min(60,row.t)):null,rom:row.rom===true,m:Number.isFinite(row.m)?Math.max(0,Math.min(180,row.m)):null,corrected:row.corrected===true,w:typeof row.w==='string'?row.w.slice(0,80):''};
  });
  return {v:1,id:batch.id,date:batch.date,code:batch.code,entries};
 }
@@ -128,7 +128,8 @@ async function rowsFor(date,code){
 }
 function currentRow(cloud,cache,key){
  const row=cloud.get(key),local=cache[key];
- if(!local?.pending)return row;
+ if(!local?.pending&&row)return row;
+ if(!local)return row;
  return {...row,weight:local.weight??row?.weight,reps:local.reps??row?.reps,exercise_name:row?.exercise_name};
 }
 function preview(){
@@ -141,7 +142,8 @@ function preview(){
  for(const group of groupEntries(batch)){
   const ex=exerciseFor(batch.code,group.idx),node=document.createElement('div');node.className='gym-protocol-row';
   const strong=document.createElement('b');strong.textContent=ex.name+' · Satz '+group.set;node.append(strong);
-  const details=document.createElement('div');details.className='tiny muted';details.textContent=repsString(valuesFor(group.entries))+' Wdh. · '+(group.entries.every(x=>x.q==='hoch')?'gute Erkennung':'geprüfte Schätzung / manuell');node.append(details);
+  const details=document.createElement('div');details.className='tiny muted';details.textContent=group.entries.every(x=>x.q==='hoch')?'Gute Erkennung':'Automatische Schätzung · bei Bedarf korrigieren';node.append(details);
+  for(const entry of group.entries){const original=pending.entries.find(e=>e.i===entry.i);const label=document.createElement('label');label.textContent='Wdh. '+(entry.side==='both'?'(links / rechts)':entry.side==='single'?'':entry.side);const input=document.createElement('input');input.type='text';input.inputMode='decimal';input.value=entry.r.join(' / ');input.addEventListener('change',()=>{const numbers=parseNumbers(input.value);if(numbers.length!==entry.r.length||numbers.some(n=>n<1||n>50||!Number.isInteger(n))){input.value=original.r.join(' / ');return}original.corrected=true;original.r=numbers;localSet(PENDING,pending)});label.append(input);node.append(label);if(entry.w){const weight=document.createElement('div');weight.className='tiny muted';weight.textContent='Gewicht (falls noch leer): '+entry.w;node.append(weight)}if(entry.n.length){const notes=document.createElement('div');notes.className='tiny muted';notes.textContent=entry.n.join(' ');node.append(notes)}}
   list.append(node);
  }
  $('gymImportStatus').textContent='Vorhandene Gewichte bleiben erhalten. Nur diese zugeordneten Sätze werden importiert.';
@@ -167,11 +169,11 @@ function notesText(meta){
  if(!meta?.items?.length)return '';
  return [...new Set(meta.items.flatMap(x=>x.n||[]))].join(' ');
 }
-function noteHtml(meta,label='Videoanalyse'){
+function noteHtml(meta,label='Videoanalyse',open=false){
  if(!meta?.items?.length)return '';
- const counts=meta.values?repsString(meta.values):'',items=meta.items,quality=items.every(x=>x.q==='hoch'&&x.src==='pose')?'gute Erkennung':'Schätzung geprüft';
+ const counts=meta.values?repsString(meta.values):'',items=meta.items,quality=items.every(x=>x.q==='hoch'&&x.src==='pose')?'gute Erkennung':'Schätzung · kontrollieren';
  const notes=[...new Set(items.flatMap(x=>x.n||[]))];
- return `<details class="gym-set-note"><summary>${escapeHtml(label)} · ${escapeHtml(counts)} Wdh. · ${escapeHtml(quality)}</summary><ul>${notes.map(n=>`<li>${escapeHtml(n)}</li>`).join('')}</ul></details>`;
+ return `<details class="gym-set-note" ${open?'open':''}><summary>${escapeHtml(label)} · ${escapeHtml(counts)} Wdh. · ${escapeHtml(quality)}</summary><ul>${notes.map(n=>`<li>${escapeHtml(n)}</li>`).join('')}</ul></details>`;
 }
 function cue(ex){
  const r=getRule(ex.exerciseId),sets=ex.sets.length;
@@ -246,12 +248,12 @@ async function applyPending(){
    const key=group.idx+':'+group.set,old=currentRow(cloud,cache,key),ex=exerciseFor(batch.code,group.idx);
    const existingMeta=decodeMeta(old?.exercise_name)||getMeta(batch.date,batch.code,group.idx,group.set);
    // Idempotent re-import after navigation, retry or partial success.
-   if(cloud.get(key)?.completed&&existingMeta&&group.entries.every(e=>existingMeta.clips.includes(e.i))){
+   if(cloud.get(key)?.completed&&existingMeta&&group.entries.every(e=>existingMeta.clips.includes(e.i))&&!conflict(old,group,batch.code)&&(old?.weight||!group.entries.some(e=>e.w))){
     ack.push(...group.entries.map(e=>e.i));continue;
    }
    if(conflict(old,group,batch.code)&&!overwrite){failures.push(ex.name+' Satz '+group.set+': vorhandene Wdh. weichen ab');continue}
    const meta=mergedMeta(batch,group,old),reps=repsString(meta.values);
-   const row={user_id:user.id,session_date:batch.date,workout_code:batch.code,exercise_index:group.idx,set_number:group.set,exercise_name:nameWithMeta(ex.name,meta),weight:old?.weight||'',reps,completed:true,updated_at:new Date().toISOString()};
+   const row={user_id:user.id,session_date:batch.date,workout_code:batch.code,exercise_index:group.idx,set_number:group.set,exercise_name:nameWithMeta(ex.name,meta),weight:old?.weight||group.entries.find(e=>e.w)?.w||'',reps,completed:true,updated_at:new Date().toISOString()};
    try{
     // Preserve the weight already entered and any separately uploaded side.
     const {error}=await sb.from('training_entries').upsert(row,{onConflict:'user_id,session_date,workout_code,exercise_index,set_number'});
@@ -274,13 +276,49 @@ async function applyPending(){
  }catch(error){status.textContent='Import konnte nicht abgeschlossen werden: '+error.message+' · Videos bleiben erhalten.'}
  finally{importing=false;btn.disabled=false}
 }
+function loadText(text){
+ const value=validate(JSON.parse(text));pending=value;localSet(PENDING,value);$('gymImportAccept').hidden=false;preview();
+}
+async function analyzeBundle(file){
+ if(importing)throw Error('Eine Session wird bereits verarbeitet.');
+ const head=new Uint8Array(await file.slice(0,12).arrayBuffer());
+ if(head.length!==12||new TextDecoder().decode(head.slice(0,8))!=='FOCUSGYM')throw Error('Ungültige Session-Datei.');
+ const len=new DataView(head.buffer).getUint32(8,true);if(len>100000||len<2||12+len>file.size)throw Error('Ungültiger Session-Kopf.');
+ const m=JSON.parse(await file.slice(12,12+len).text());
+ if(m.v!==1||!WORKOUTS[m.code]||!Array.isArray(m.entries)||!m.entries.length||m.entries.length>48)throw Error('Ungültige Session-Zuordnung.');
+ let offset=12+len;
+ const items=[];
+ for(const row of m.entries){
+  const ex=exerciseFor(m.code,row.e);if(!ex||!Number.isSafeInteger(row.size)||row.size<1||offset+row.size>file.size||!['single','both','L','R'].includes(row.side))throw Error('Ungültiges Video in Session-Datei.');
+  items.push({row,ex,video:file.slice(offset,offset+row.size,typeof row.mime==='string'&&row.mime.startsWith('video/')?row.mime:'video/mp4')});offset+=row.size;
+ }
+ if(offset!==file.size)throw Error('Dateigröße stimmt nicht.');
+ importing=true;let wake;try{wake=await navigator.wakeLock?.request('screen')}catch{}
+ const entries=[],skipped=[];const status=$('gymImportStatus');
+ try{
+  for(const [index,item] of items.entries()){
+   const {row,ex,video}=item;status.textContent=`Video ${index+1}/${items.length}: ${ex.name} · Analyse läuft lokal …`;
+   try{
+    const result=await GymAnalysis.analyze(video,ex.exerciseId,{side:row.side,start:row.start||0,end:row.end||undefined,onProgress:p=>status.textContent=`Video ${index+1}/${items.length}: ${ex.name} · ${Math.round(p*100)} %`});
+    const expected=row.side==='both'?2:1;
+    if(result.counts.length!==expected||result.counts.some(n=>n<1||n>50)){skipped.push(ex.name+' Satz '+row.s);continue}
+    entries.push({i:row.i,e:row.e,s:row.s,side:row.side,r:result.counts,q:result.confidence,src:result.source,n:result.notes,t:result.cadence,rom:result.shorter,m:result.movement,corrected:false});
+   }catch{skipped.push(ex.name+' Satz '+row.s)}
+  }
+  if(!entries.length)throw Error('Keine Wiederholungen zuverlässig erkannt. Videos bleiben in Focus erhalten.');
+  loadText(JSON.stringify({v:1,id:m.id,date:m.date,code:m.code,entries}));
+  if(skipped.length)status.textContent='Nicht eindeutig erkannt: '+skipped.join(', ')+'. Diese Videos bleiben in Focus erhalten; bitte dort kontrollieren.';
+ }finally{importing=false;try{await wake?.release()}catch{}}
+}
 function initialize(){
  capture();
+ $('gymPaste').onclick=async()=>{try{const value=await navigator.clipboard.readText();loadText(value)}catch{$('gymPasteBox').hidden=false;$('gymPasteText').focus()}};
+ $('gymPasteAccept').onclick=()=>{try{loadText($('gymPasteText').value);$('gymPasteBox').hidden=true}catch(e){$('gymImportStatus').textContent=e.message}};
  $('gymImportDate').addEventListener('change',e=>{if(pending&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){pending.date=e.target.value;localSet(PENDING,pending);preview()}});
  $('gymImportAccept').onclick=()=>applyPending().catch(e=>{$('gymImportStatus').textContent=e.message});
  $('gymImportFile').addEventListener('change',async e=>{
   const file=e.target.files?.[0];if(!file)return;
-  try{const v=validate(JSON.parse(await file.text()));pending=v;localSet(PENDING,v);$('gymImportAccept').hidden=false;preview()}catch(error){$('gymImportStatus').textContent='Datei nicht importiert: '+error.message}
+  try{if(file.name.endsWith('.focusgym'))await analyzeBundle(file);else loadText(await file.text())}catch(error){$('gymImportStatus').textContent='Datei nicht importiert: '+error.message}
   finally{e.target.value=''}
  });
  $('gymReportOpen').onclick=async()=>refreshReport();
