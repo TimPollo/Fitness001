@@ -133,6 +133,47 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
 
 [hidden]{display:none!important}.gym-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gym-tools>div:first-child{grid-column:1/-1}.gym-action-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}.gym-file-label{position:relative;display:grid;place-items:center;cursor:pointer;margin:0;text-align:center;font-size:12px}.gym-file-label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.gym-protocol-row{padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.55}.gym-protocol-row:first-child{border-top:0}.gym-protocol-row b{display:block;color:var(--text);font-size:14px}.gym-report-note{font-size:12px;color:var(--soft);margin:4px 0;padding-left:9px;border-left:2px solid var(--line)}.gym-recommendation{font-size:12px;margin:6px 0;padding:8px;border-radius:10px;background:#1f2420;color:var(--soft)}.gym-recommendation.up{color:var(--green)}.gym-recommendation.down{color:var(--orange);background:#292217}.gym-set-note,.gym-rule-inline{margin:8px 0 0;padding:9px 10px;background:#171719;border:1px solid var(--line);border-radius:11px;font-size:11.5px;color:var(--soft);width:100%}.gym-set-note summary,.gym-rule-inline summary{cursor:pointer;color:var(--green);font-weight:750}.gym-set-note ul{padding-left:18px;margin:8px 0 0;line-height:1.45}.gym-rule-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}.gym-rule-grid input{width:100%;min-width:0;padding:6px;font-size:14px;min-height:37px}.gym-rule-grid button{grid-column:1/-1}.gym-overwrite{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:12px;color:var(--soft);line-height:1.4}.gym-overwrite input{width:20px;min-height:20px;height:20px;flex-shrink:0;accent-color:var(--green)}.gym-rule-inline a{color:var(--blue)}.gym-report-note:empty{display:none}
 
+
+/* iPhone 15 portrait: 393 CSS pixels, with safe areas and touch targets. */
+.workout-tab-code::before{content:" · "}
+#gymReport>summary{cursor:pointer;min-height:44px;padding:5px 0;list-style-position:inside;color:var(--text)}#gymReport>summary strong{display:block;font-size:16px;margin-top:5px}
+#gymPasteBox{grid-column:1/-1;min-width:0}
+#gymPasteText{display:block;width:100%;resize:vertical;font:inherit;font-size:16px;background:#101011;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+#gymPasteAccept{width:100%}
+.gym-protocol-row label{margin:8px 0;display:block}
+.gym-protocol-row input{width:100%;margin-top:5px}
+@media(max-width:480px){
+  html{-webkit-text-size-adjust:100%}
+  body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  .app{padding:10px max(12px,env(safe-area-inset-right)) 22px max(12px,env(safe-area-inset-left))}
+  .topbar{margin-bottom:10px;gap:8px}.brand{font-size:24px}
+  h1{font-size:35px;margin-bottom:12px}h2{font-size:21px}
+  .card{padding:13px;border-radius:20px;margin:9px 0}.account{border-radius:18px;padding:12px}
+  .today{grid-template-columns: minmax(0,1fr) auto;gap:8px}.today-title{font-size:27px}
+  .day.day-link{grid-template-columns:72px minmax(0,1fr) 14px;min-height:58px;gap:6px}
+  .btn{min-height:46px;padding:10px 12px;border-radius:13px;font-size:14px}.btn.small{min-height:44px;font-size:12px}
+  input,select,textarea{font-size:16px;min-width:0;max-width:100%}input,select{min-height:48px;padding:9px 10px;border-radius:12px}
+  .gym-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+  .gym-tools>div:first-child{grid-column:1/-1;min-width:0}.gym-tools h3{margin:4px 0}.gym-tools .gym-focus-link{grid-column:1/-1;justify-self:start;min-height:44px;padding:6px 12px}
+  .gym-tools .gym-file-label,.gym-tools #gymPaste{min-width:0;min-height:52px;font-size:13px;padding:9px 6px;line-height:1.3}
+  .gym-tools .gym-file-label input{min-height:0}
+  #gymImportStatus:empty{display:none}
+  #workoutTabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;overflow:visible;margin:12px 0 8px;padding:0}
+  #workoutTabs button{min-width:0;min-height:48px;padding:4px 0;border-radius:12px;white-space:normal;font-size:11px}
+  .workout-tab-day,.workout-tab-code{display:block;line-height:1.3}.workout-tab-code::before{content:""}
+  .workout-head>div{min-width:0}.workout-head .pill{flex-shrink:0;padding:6px 8px;font-size:11px}
+  .exercise-title{font-size:16px;line-height:1.35;overflow-wrap:anywhere}.exercise-tips-inline{grid-template-columns:minmax(0,1fr) 44px;gap:8px}.exercise-tips summary{width:44px;height:44px}
+  .set{padding:11px;border-radius:14px}.inputs{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:7px}.inputs>div{min-width:0}.last{line-height:1.5}.last .apply-previous{display:inline-flex;align-items:center;min-height:44px;margin:4px 0 0 5px}
+  .gym-rule-inline,.gym-set-note{font-size:13px;line-height:1.45;padding:9px}.gym-rule-inline summary,.gym-set-note summary{min-height:30px;display:list-item;padding:4px 0}
+  .gym-rule-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gym-rule-grid input{font-size:16px;min-height:44px}.gym-rule-grid label{font-size:12px}.gym-rule-grid button{grid-column:1/-1}
+  .gym-protocol-row{font-size:14px;overflow-wrap:anywhere}.gym-report-note,.gym-recommendation{font-size:13px}.gym-overwrite{min-height:44px}
+  .savebar{position:static;padding:8px}.save-note{font-size:11px}
+  nav{bottom:calc(5px + env(safe-area-inset-bottom));padding:5px}.tab{min-height:52px;font-size:12px}.tab-icon{height:20px}.tab-icon svg{width:20px;height:20px}
+  .video-modal{padding:12px 12px max(12px,env(safe-area-inset-bottom))}.video-modal-close{width:44px;height:44px}
+  .weight-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.weight-form>div{min-width:0}
+  .progress-row{grid-template-columns:77px minmax(0,1fr);gap:8px}
+  .return-link>div{min-width:0}.return-link .btn{flex-shrink:0}
+}
 </style>
 </head>
 <body>
@@ -212,9 +253,9 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
     <div class="eyebrow">Cloud-synchronisiert</div><h1>Training</h1>
 
     <div class="card flat gym-tools">
-      <div><div class="eyebrow">Gym-Videoanalyse</div><h3>Focus → ProteinMilch · V4</h3><div class="tiny muted">Eine ganze Gym-Session importieren. Videos werden lokal ausgewertet, Wiederholungen und Hinweise werden allen Sätzen zugeordnet.</div></div>
-      <a class="btn secondary gym-action-link" href="https://timpollo.github.io/FocusApp-/">Focus öffnen ›</a>
-      <label class="btn secondary gym-file-label">Session-Datei öffnen (.focusgym / JSON)<input id="gymImportFile" type="file" accept=".focusgym,.json,application/json,application/octet-stream"></label><button id="gymPaste" type="button" class="btn secondary">Kopierte Ergebnisse einfügen</button><div id="gymPasteBox" hidden><textarea id="gymPasteText" rows="3" placeholder="Kopierte Session-Ergebnisse hier einfügen"></textarea><button id="gymPasteAccept" type="button" class="btn secondary">Ergebnisse laden</button></div>
+      <div><div class="eyebrow">Gym-Videoanalyse</div><h3>Focus → ProteinMilch · V5</h3><div class="tiny muted">Videos importieren, Wiederholungen und Technik auswerten.</div></div>
+      <a class="btn ghost gym-action-link gym-focus-link" href="https://timpollo.github.io/FocusApp-/?v=5">Focus öffnen ›</a>
+      <label class="btn secondary gym-file-label">Session-Datei öffnen<input id="gymImportFile" type="file" accept=".focusgym,.json,application/json,application/octet-stream"></label><button id="gymPaste" type="button" class="btn secondary">Ergebnisse einfügen</button><div id="gymPasteBox" hidden><textarea id="gymPasteText" rows="3" placeholder="Kopierte Session-Ergebnisse hier einfügen"></textarea><button id="gymPasteAccept" type="button" class="btn secondary">Ergebnisse laden</button></div>
     </div>
     <div id="gymImportPanel" class="card flat" hidden>
       <div class="eyebrow">Videoanalyse importieren</div><h2 id="gymImportTitle"></h2>
@@ -224,10 +265,10 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
       <button id="gymImportAccept" class="btn full">Auswertungen und Wdh. speichern</button>
     </div>
     <div id="gymImportStatus" class="statusline" aria-live="polite"></div>
-    <div id="gymReport" class="card flat" hidden>
-      <div class="eyebrow">Session-Protokoll</div><h2 id="gymReportTitle"></h2><div id="gymReportList"></div>
+    <details id="gymReport" class="card flat" hidden>
+      <summary><span class="eyebrow">Session-Protokoll</span><strong id="gymReportTitle"></strong></summary><div id="gymReportList"></div>
       <a id="gymReturnToFocus" class="btn secondary full gym-action-link" href="https://timpollo.github.io/FocusApp-/" hidden>Zu Focus zurück · bestätigte Videos freigeben ›</a>
-    </div>
+    </details>
     <div class="segmented" id="workoutTabs"></div>
     <div class="card"><div class="workout-head"><div><div class="eyebrow" id="workoutCode"></div><h2 id="workoutTitle"></h2></div><span class="pill white" id="workoutDay"></span></div><div id="workoutExtra"></div><div id="warmupRoot"></div><div id="exerciseList"></div><div class="savebar" id="workoutSavebar"><button id="finishWorkoutBtn" class="btn full">Training abschließen</button><div class="save-note">Nur eingetragene Sätze werden abgeschlossen. Beim zweiten Satz oder optionalen Übungen darfst du die Eingaben leer lassen.</div></div></div>
     <div class="card flat"><div class="eyebrow">Satzprotokolle</div><h3>Auswertung abrufen</h3><div class="progress-selector"><div><label>Trainingsdatum</label><input id="gymReportDate" type="date"></div><div><label>Trainingstag</label><select id="gymReportDay"></select></div></div><div class="row wrap" style="margin-top:10px"><button id="gymReportLoad" class="btn secondary">Protokoll anzeigen</button><button id="gymReportOpen" class="btn ghost">Heutigen Satzbericht</button></div><details class="gym-rule-inline"><summary>Wie wird die Last empfohlen?</summary><p class="tiny muted">Für Grundübungen standardmäßig 8–10 Wdh., Erhöhung ab 11 sauberen Wdh. in allen absolvierten Sätzen, Reduktion bei weniger als 6. Isolationen haben je nach Übung andere Zielbereiche. Regeln sind pro Übung einstellbar. Die Analyse misst Bewegung und kann weder Muskelversagen noch Schmerz noch Muskelwachstum sicher feststellen.</p><p class="tiny"><a href="https://www.evogennutrition.com/blogs/news/increase-the-weight" target="_blank" rel="noopener">Hany Rambod · Gewicht steigern</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/33433148/" target="_blank" rel="noopener">Last und Hypertrophie · Meta-Analyse</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/25601394/" target="_blank" rel="noopener">Wiederholungsdauer</a></p></details></div>
@@ -321,7 +362,7 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
   <button class="tab" data-view="progress"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M5 19V9"></path><path d="M12 19V5"></path><path d="M19 19v-7"></path></svg></span><span>Fortschritt</span></button>
 </nav>
 <script src="gym-analysis.js?v=4"></script>
-<script src="gym-fitplan.js?v=4"></script>
+<script src="gym-fitplan.js?v=5"></script>
 <script>
 const SUPABASE_URL="https://korenyaxchoojrsenypc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_mAzRO8wGgj9hh3ZW3TdNCw_gHiEH088";
@@ -1296,7 +1337,7 @@ document.getElementById("returnBackBtn").onclick=()=>switchView("training");
 
 function renderWorkoutTabs(){
   const root=document.getElementById("workoutTabs");
-  root.innerHTML=WEEK.map(x=>`<button type="button" class="${x.code===selectedWorkout?"active":""}" aria-pressed="${x.code===selectedWorkout}" data-code="${x.code}">${x.day.slice(0,2)} · ${escapeHtml(x.type==="workout"?x.code:x.title)}</button>`).join("");
+  root.innerHTML=WEEK.map(x=>`<button type="button" class="${x.code===selectedWorkout?"active":""}" aria-pressed="${x.code===selectedWorkout}" data-code="${x.code}"><span class="workout-tab-day">${x.day.slice(0,2)}</span><span class="workout-tab-code">${escapeHtml(x.type==="workout"?x.code:x.type==="cardio"?"Cardio":"Pause")}</span></button>`).join("");
   root.querySelectorAll("button").forEach(b=>b.onclick=async()=>{selectedWorkout=b.dataset.code;await renderTraining()});
   root.querySelector(".active")?.scrollIntoView?.({block:"nearest",inline:"nearest"});
 }

@@ -209,7 +209,7 @@ function makeReport(date,code,rows){
 function displayReport(value){
  if(!value?.exercises?.length)return;
  report=value;
- const box=$('gymReport'),list=$('gymReportList');box.hidden=false;
+ const box=$('gymReport'),list=$('gymReportList');box.hidden=false;box.open=true;
  $('gymReportTitle').textContent=fmtDate(value.date)+' · '+WORKOUTS[value.code]?.day;
  list.replaceChildren();
  for(const item of value.exercises){
@@ -228,7 +228,7 @@ function displayReport(value){
 }
 async function refreshReport(date=dateKey(),code=selectedWorkout){
  if(!WORKOUTS[code]||!user)return;
- try{const map=await rowsFor(date,code);const r=makeReport(date,code,[...map.values()]);if(r.exercises.length)displayReport(r);else{const box=$('gymReport');box.hidden=false;$('gymReportTitle').textContent=fmtDate(date)+' · '+WORKOUTS[code].day;$('gymReportList').textContent='Für dieses Datum sind noch keine abgeschlossenen Sätze gespeichert.'}}catch{}
+ try{const map=await rowsFor(date,code);const r=makeReport(date,code,[...map.values()]);if(r.exercises.length)displayReport(r);else{const box=$('gymReport');box.hidden=false;box.open=true;$('gymReportTitle').textContent=fmtDate(date)+' · '+WORKOUTS[code].day;$('gymReportList').textContent='Für dieses Datum sind noch keine abgeschlossenen Sätze gespeichert.'}}catch{}
 }
 function receipt(batch,ids){
  const value={id:batch.id,ids};
@@ -270,9 +270,9 @@ async function applyPending(){
   }
   if(ack.length)receipt(batch,ack);
   if(failures.length){status.textContent=ack.length+' Videos bestätigt; '+failures.length+' Sätze offen. '+failures.join(' · ')+' · Nur bestätigte Videos werden freigegeben.'}
-  else {status.textContent=ack.length+' Videos gespeichert und zur Freigabe bestätigt. Gewichte wurden beibehalten.';localStorage.removeItem(PENDING);pending=null;btn.hidden=true}
+  else {status.textContent=ack.length+' Videos gespeichert und zur Freigabe bestätigt. Gewichte wurden beibehalten.';localStorage.removeItem(PENDING);pending=null;btn.hidden=true;$('gymImportPanel').hidden=true}
   await refreshReport(batch.date,batch.code);
-  if(batch.date===dateKey()){selectedWorkout=batch.code;await switchView('training')}
+  if(batch.date===dateKey()){selectedWorkout=batch.code;await switchView('training')}else if(selectedWorkout===batch.code)await renderTraining();
  }catch(error){status.textContent='Import konnte nicht abgeschlossen werden: '+error.message+' · Videos bleiben erhalten.'}
  finally{importing=false;btn.disabled=false}
 }
@@ -331,7 +331,7 @@ function initialize(){
 async function afterLogin(){
  if(!user)return;
  if(pending){await switchView('training');preview()}
- else{const last=localGet(reportKey());if(last)displayReport(last)}
+ else{const last=localGet(reportKey());if(last){displayReport(last);$('gymReport').open=false}}
 }
 function noteFromRow(row,date,code,idx,set){
  const note=decodeMeta(row?.exercise_name);
