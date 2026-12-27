@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Proteinmilch">
-<title>FitPlan</title>
+<meta name="apple-mobile-web-app-title" content="Proteinplan🫡">
+<title>Proteinplan🫡</title>
 <link rel="icon" type="image/png" href="app-cover.png">
 <link rel="apple-touch-icon" sizes="180x180" href="app-cover.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -175,7 +175,17 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
   .return-link>div{min-width:0}.return-link .btn{flex-shrink:0}
 }
 </style>
-</head>
+<style>
+@media(max-width:440px){
+ #gymImportPanel,#gymReport,.gym-protocol-row,.gym-tools>*{min-width:0;overflow-wrap:anywhere}
+ #gymImportPanel input:not([type=checkbox]),.inputs input,#gymPasteText{font-size:16px;min-height:44px;width:100%;min-width:0}
+ #gymImportList label{display:block;margin:10px 0}
+ .gym-set-note summary,.exercise-tips summary,.gym-tools button,#gymImportAccept{min-height:44px}
+ #gymImportPanel,#gymReport{scroll-margin-top:calc(65px + env(safe-area-inset-top))}
+ #gymPaste{background:var(--text);color:var(--bg)}
+ .gym-tools .gym-focus-link{display:none}
+}
+</style></head>
 <body>
 <div id="loginScreen" class="login">
   <div class="login-card">
@@ -253,16 +263,16 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
     <div class="eyebrow">Cloud-synchronisiert</div><h1>Training</h1>
 
     <div class="card flat gym-tools">
-      <div><div class="eyebrow">Gym-Videoanalyse</div><h3>Focus → ProteinMilch · V5</h3><div class="tiny muted">Videos importieren, Wiederholungen und Technik auswerten.</div></div>
-      <a class="btn ghost gym-action-link gym-focus-link" href="https://timpollo.github.io/FocusApp-/?v=5">Focus öffnen ›</a>
-      <label class="btn secondary gym-file-label">Session-Datei öffnen<input id="gymImportFile" type="file" accept=".focusgym,.json,application/json,application/octet-stream"></label><button id="gymPaste" type="button" class="btn secondary">Ergebnisse einfügen</button><div id="gymPasteBox" hidden><textarea id="gymPasteText" rows="3" placeholder="Kopierte Session-Ergebnisse hier einfügen"></textarea><button id="gymPasteAccept" type="button" class="btn secondary">Ergebnisse laden</button></div>
+      <div><div class="eyebrow">Gym-Videoanalyse</div><h3>FocusFrame</h3><div class="tiny muted">Training einfügen, Wiederholungen prüfen und Auswertung speichern.</div></div>
+      <a class="btn ghost gym-action-link gym-focus-link" href="https://timpollo.github.io/FocusApp-/?v=9">FocusFrame im Browser ›</a>
+      <label class="btn secondary gym-file-label">Session-Datei öffnen<input id="gymImportFile" type="file" accept="video/mp4,.mp4,.focusgym,.json,application/json,application/octet-stream"></label><button id="gymPaste" type="button" class="btn secondary">Training einfügen</button><div id="gymPasteBox" hidden><textarea id="gymPasteText" rows="3" placeholder="Kopierte Session-Ergebnisse hier einfügen"></textarea><button id="gymPasteAccept" type="button" class="btn secondary">Ergebnisse laden</button></div>
     </div>
     <div id="gymImportPanel" class="card flat" hidden>
       <div class="eyebrow">Videoanalyse importieren</div><h2 id="gymImportTitle"></h2>
       <div id="gymImportList"></div>
       <label for="gymImportDate">Trainingsdatum bei Bedarf korrigieren</label><input id="gymImportDate" type="date">
       <label class="gym-overwrite"><input id="gymOverwrite" type="checkbox"> Bereits abweichend eingetragene Wiederholungen ersetzen (Gewichte bleiben erhalten)</label>
-      <button id="gymImportAccept" class="btn full">Auswertungen und Wdh. speichern</button>
+      <button id="gymImportAccept" class="btn full">Sätze bestätigen und speichern</button>
     </div>
     <div id="gymImportStatus" class="statusline" aria-live="polite"></div>
     <details id="gymReport" class="card flat" hidden>
@@ -361,8 +371,8 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
   <button class="tab" data-view="bodyweight"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M6 7.5h12"></path><path d="M4.5 9a4.5 4.5 0 0 1 4.5-4.5h6A4.5 4.5 0 0 1 19.5 9v6a4.5 4.5 0 0 1-4.5 4.5H9A4.5 4.5 0 0 1 4.5 15Z"></path><path d="M12 9.5l2 2"></path></svg></span><span>Gewicht</span></button>
   <button class="tab" data-view="progress"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M5 19V9"></path><path d="M12 19V5"></path><path d="M19 19v-7"></path></svg></span><span>Fortschritt</span></button>
 </nav>
-<script src="gym-analysis.js?v=4"></script>
-<script src="gym-fitplan.js?v=7"></script>
+<script src="gym-analysis.js?v=9"></script>
+<script src="gym-fitplan.js?v=9"></script>
 <script>
 const SUPABASE_URL="https://korenyaxchoojrsenypc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_mAzRO8wGgj9hh3ZW3TdNCw_gHiEH088";
@@ -1418,7 +1428,7 @@ async function renderTraining(){
     const dbi=exerciseDbIndex(code,ei);
     return `<div class="exercise"><div class="exercise-tips-inline"><div><div class="exercise-title">${ei+1}. ${escapeHtml(ex.name)}</div><div class="cue">${escapeHtml(FitGym.cue(ex))}${ex.optional?' · <span class="pill orange">optional</span>':""}</div></div><details class="exercise-tips"><summary aria-label="Ausführung: ${escapeAttr(ex.name)}"></summary><ul>${ex.cues.map(c=>`<li>${escapeHtml(c)}</li>`).join("")}</ul></details></div>${FitGym.ruleInputs(ex)}${ex.sets.map((_,si)=>{
       const key=`${dbi}:${si+1}`,prev=previous[key]||seedPrevious(code,ei,si),cloud=today[key],local=cache[key],current=local?.pending?local:(cloud||local||null),valueW=current?.weight??prev.weight??"",valueR=current?.reps??"",cmp=compare(prev.weight,prev.reps,valueW,valueR),meta=FitGym.noteFromRow(cloud,dateKey(),code,dbi,si+1),prevMeta=FitGym.decodeMeta(prev.exercise_name);
-      return `<div class="set" data-e="${dbi}" data-s="${si+1}" data-display-e="${ei}" data-completed="${cloud?.completed?"true":"false"}"><div class="set-head"><span class="set-name">Satz ${si+1}</span><span class="compare ${cmp.cls}">${cmp.text}</span></div><div class="last">Letztes Training (${escapeHtml(prev.source)}): <b>${escapeHtml(prev.weight||"–")} × ${escapeHtml(prev.reps||"–")}</b>${prev.weight||prev.reps?'<button type="button" class="btn ghost small apply-previous">Übernehmen</button>':""}</div><div class="inputs"><div><label>Gewicht / Stack</label><input aria-label="${escapeAttr(ex.name+" Satz "+(si+1)+" Gewicht")}" class="weight" type="text" value="${escapeAttr(valueW)}"></div><div><label>Wiederholungen</label><input aria-label="${escapeAttr(ex.name+" Satz "+(si+1)+" Wiederholungen")}" class="reps" type="text" value="${escapeAttr(valueR)}"></div></div>${FitGym.noteHtml(meta)}${!meta&&prevMeta?FitGym.noteHtml(prevMeta,"Nächstes Mal beachten",true):""}</div>`;
+      return `<div class="set" data-e="${dbi}" data-s="${si+1}" data-display-e="${ei}" data-completed="${cloud?.completed?"true":"false"}"><div class="set-head"><span class="set-name">Satz ${si+1}</span><span class="compare ${cmp.cls}">${cmp.text}</span></div><div class="last">Letztes Training (${escapeHtml(prev.source)}): <b>${escapeHtml(prev.weight||"–")} × ${escapeHtml(prev.reps||"–")}</b>${prev.weight||prev.reps?'<button type="button" class="btn ghost small apply-previous">Übernehmen</button>':""}</div><div class="inputs"><div><label>Gewicht / Stack</label><input aria-label="${escapeAttr(ex.name+" Satz "+(si+1)+" Gewicht")}" class="weight" type="text" value="${escapeAttr(valueW)}"></div><div><label>Wiederholungen</label><input aria-label="${escapeAttr(ex.name+" Satz "+(si+1)+" Wiederholungen")}" class="reps" type="text" value="${escapeAttr(valueR)}"></div></div>${FitGym.noteHtml(meta)}${!meta&&prevMeta?FitGym.noteHtml(prevMeta,"+ Nächstes Mal beachten",false):""}</div>`;
     }).join("")}</div>`;
   }).join("");
   list.querySelectorAll(".set").forEach(el=>{
@@ -1497,6 +1507,11 @@ async function retryPendingCache(){
   }
 }
 async function finishWorkout(){
+  if(!document.getElementById("gymImportPanel").hidden){
+    try{await FitGym.applyPending()}catch(e){document.getElementById("gymImportStatus").textContent=e.message}
+    document.querySelector(document.getElementById("gymImportPanel").hidden?"#gymReport":"#gymImportStatus").scrollIntoView({block:"center"});
+    return
+  }
   const code=selectedWorkout;
   if(!WORKOUTS[code])return;
   const btn=document.getElementById("finishWorkoutBtn"),setEls=[...document.querySelectorAll("#exerciseList .set")],entered=setEls.filter(el=>el.querySelector(".reps").value.trim());
@@ -1518,6 +1533,7 @@ async function finishWorkout(){
     alert("Training gespeichert. Nur deine eingetragenen Sätze wurden abgeschlossen.");
     if(selectedWorkout===code)await renderTraining();
     await FitGym.refreshReport(dateKey(),code);
+    document.getElementById("gymReport").scrollIntoView({block:"start"});
     if(document.getElementById("progress").classList.contains("active"))await renderProgress();
   }finally{btn.disabled=false}
 }
