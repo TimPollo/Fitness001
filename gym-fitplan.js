@@ -13,13 +13,13 @@ const RECEIPT_PREFIX='fitplan-gym-receipt:';
 const defaults={
  'db-flat-bench-press':[8,10,11,6],'db-incline-bench-press':[8,10,11,6],'close-grip-barbell-bench-press':[8,10,11,6],
  'lat-pulldown':[8,10,11,6],'chest-supported-cable-row':[8,10,11,6],'belt-squat':[8,10,11,6],
- 'barbell-rdl':[6,10,11,6],'seated-db-shoulder-press':[8,10,11,6],
+ 'barbell-rdl':[6,10,11,6],'standing-barbell-press':[8,12,13,6],
  'seated-bayesian-curl':[8,12,13,6],'cable-rope-hammer-curl':[8,12,13,6],'cable-spider-curl':[8,12,13,6],
- 'incline-cable-fly':[10,15,16,8],'high-to-low-cable-fly':[10,15,16,8],
- 'cuffed-lateral-raise':[12,20,21,10],'db-reverse-fly':[12,20,21,10],
- 'seated-overhead-rope-extension':[10,15,16,8],'unilateral-prone-leg-curl':[10,15,16,8],
- 'unilateral-leg-extension':[10,15,16,8],'calf-raise-block':[10,15,16,8],
- 'kneeling-cable-crunch':[10,15,16,8],'straight-arm-pulldown':[10,15,16,8]
+ 'incline-cable-fly':[10,15,16,6],'high-to-low-cable-fly':[10,15,16,6],
+ 'cuffed-lateral-raise':[12,20,21,6],'db-reverse-fly':[12,20,21,6],
+ 'seated-overhead-rope-extension':[10,15,16,6],'unilateral-prone-leg-curl':[10,15,16,6],
+ 'unilateral-leg-extension':[10,15,16,6],'calf-raise-block':[10,15,16,6],
+ 'kneeling-cable-crunch':[10,15,16,6],'straight-arm-pulldown':[10,15,16,6]
 };
 const $=id=>document.getElementById(id);
 let pending=null,importing=false,report=null;
@@ -30,7 +30,7 @@ const decodeUrl=data=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d
 const metaKey=(uid,date,code,idx,set)=>`fitplan-gym-note-v1:${uid}:${date}:${code}:${idx}:${set}`;
 const ruleKey=()=>`fitplan-gym-rules-v1:${user?.id||'anon'}`;
 const reportKey=()=>`fitplan-gym-report-v1:${user?.id||'anon'}`;
-const getRule=id=>{const d=defaults[id]||[8,12,13,6];return localGet(ruleKey(),{})[id]||{min:d[0],max:d[1],increaseAt:d[2],reduceBelow:d[3]}};
+const getRule=id=>{const d=defaults[id]||[8,12,13,6];return {min:d[0],max:d[1],increaseAt:d[2],...localGet(ruleKey(),{})[id],reduceBelow:6}};
 function getMeta(date,code,idx,set){return user?localGet(metaKey(user.id,date,code,idx,set)):null}
 function putMeta(date,code,idx,set,note){if(user&&note){try{localSet(metaKey(user.id,date,code,idx,set),note)}catch{}}}
 function decodeMeta(name){
@@ -62,8 +62,9 @@ function validate(batch,draft=false){
   const side=ex.unilateral?row.side:'single';
   if(!['both','L','R','single'].includes(side)||ex.unilateral&&side==='single'||side==='both'&&row.r.length!==2||side!=='both'&&row.r.length!==1)throw Error('Ungültige Seitenzuordnung.');
   for(const s of side==='both'?['L','R']:[side]){const k=row.e+':'+row.s+':'+s;if(sides.has(k))throw Error('Doppelte Satzzuordnung.');sides.add(k)}
-  return {i:row.i,e:row.e,s:row.s,side,r:row.r,q:['hoch','prüfen','unzureichend','manuell'].includes(row.q)?row.q:'prüfen',src:['pose','pose-position','fixture','manual'].includes(row.src)?row.src:'manual',n:Array.isArray(row.n)?row.n.filter(n=>typeof n==='string').slice(0,4).map(n=>n.slice(0,300)):[],t:Number.isFinite(row.t)?Math.max(0,Math.min(60,row.t)):null,rom:row.rom===true,m:Number.isFinite(row.m)?Math.max(0,Math.min(180,row.m)):null,corrected:row.corrected===true,w:typeof row.w==='string'?row.w.slice(0,80):''};
+  return {first:row.first==='R'||(!row.first&&side==='R')?'R':'L',i:row.i,e:row.e,s:row.s,side,r:row.r,q:['hoch','prüfen','unzureichend','manuell'].includes(row.q)?row.q:'prüfen',src:['pose','pose-position','fixture','manual'].includes(row.src)?row.src:'manual',n:Array.isArray(row.n)?row.n.filter(n=>typeof n==='string').slice(0,4).map(n=>n.slice(0,300)):[],t:Number.isFinite(row.t)?Math.max(0,Math.min(60,row.t)):null,rom:row.rom===true,m:Number.isFinite(row.m)?Math.max(0,Math.min(180,row.m)):null,corrected:row.corrected===true,w:typeof row.w==='string'?row.w.slice(0,80):''};
  });
+ if(draft)for(const e of entries)if(exerciseFor(batch.code,e.e).unilateral)e.r=e.r.map(()=>null);
  return {v:1,film:batch.film===true,id:batch.id,date:batch.date,code:batch.code,entries};
 }
 function groupEntries(batch){
@@ -132,69 +133,147 @@ function currentRow(cloud,cache,key){
  if(!local)return row;
  return {...row,weight:local.weight??row?.weight,reps:local.reps??row?.reps,exercise_name:row?.exercise_name};
 }
-function preview(){
+function activeBatch(code,day){
+ return pending?.code===code&&pending.date===day?pending:null;
+}
+function imported(code,day,idx,set){
+ return activeBatch(code,day)?.entries.filter(e=>e.e===idx&&e.s===set)||[];
+}
+async function preview(){
  if(!user||!pending)return;
- let batch;
- try{batch=validate(pending,true)}catch(error){$('gymImportStatus').textContent=error.message;return}
- $('gymImportPanel').hidden=false;
- const list=$('gymImportList');list.replaceChildren();
- $('gymImportTitle').textContent=fmtDate(batch.date)+' · '+WORKOUTS[batch.code].name;$('gymImportDate').value=batch.date;
- for(const group of groupEntries(batch)){
-  const ex=exerciseFor(batch.code,group.idx),node=document.createElement('div');node.className='gym-protocol-row';
-  const strong=document.createElement('b');strong.textContent=ex.name+' · Satz '+group.set;node.append(strong);
-  const details=document.createElement('div');details.className='tiny muted';details.textContent=group.entries.every(x=>x.q==='hoch')?'Gute Erkennung':'Automatische Schätzung · bei Bedarf korrigieren';node.append(details);
-  for(const entry of group.entries){
-   const original=pending.entries.find(e=>e.i===entry.i);
-   for(const [index,count] of entry.r.entries()){
-    const label=document.createElement('label');
-    label.textContent='Wiederholungen '+(entry.side==='both'?['links','rechts'][index]:entry.side==='single'?'':entry.side);
-    const input=document.createElement('input');
-    input.type='text';input.inputMode='numeric';input.maxLength=2;
-    input.value=count??'';input.placeholder='Bitte eintragen';
-    input.oninput=()=>{
-     original.r[index]=/^[1-9]\d?$/.test(input.value)&&+input.value<=50?+input.value:null;
-     input.setCustomValidity(original.r[index]===null?'1 bis 50 Wiederholungen eingeben':'');
-     original.corrected=true;localSet(PENDING,pending)
-    };
-    label.append(input);node.append(label)
+ try{
+  pending=validate(pending,true);
+  selectedWorkout=pending.code;
+  trainingDate=pending.date;
+  $('gymReport').open=false;
+  $('gymImportDate').value=pending.date;
+  $('gymImportPanel').hidden=false;
+  $('gymImportTitle').textContent=WORKOUTS[pending.code].name;
+  await switchView('training');
+  if(!activeBatch(selectedWorkout,trainingDate))return;
+  $('gymImportStatus').textContent='Video zugeordnet. Vorhandene Einträge bleiben erhalten.';
+  $('exerciseList').querySelector('[data-imported]')?.scrollIntoView?.({block:'center'});
+ }catch(e){$('gymImportStatus').textContent=e.message}
+}
+function manualFields(ex,sn,reps,first){
+ const label=escapeAttr(ex.name+' · Satz '+sn);
+ if(!ex.unilateral)return '<div><label>Wiederholungen</label><input aria-label="'+label+' Wiederholungen" class="reps" inputmode="numeric" value="'+escapeAttr(reps)+'"></div>';
+ const sides=sidesFromText(reps,true);
+ const fields=['L','R'].map(side=>{
+  const title=side==='L'?'Links':'Rechts';
+  return '<label data-side="'+side+'">'+title+'<input class="side-reps" aria-label="'+label+' '+title+'" inputmode="numeric" maxlength="2" value="'+(sides[side]??'')+'"></label>';
+ }).join('');
+ return '<div class="side-fields" data-first="'+escapeAttr(first)+'">'+fields+'<input type="hidden" class="reps" value="'+escapeAttr(reps)+'"></div>';
+}
+function startControl(ex){
+ if(!ex.unilateral)return '';
+ return '<div class="manual-count"><b>Wiederholungen selbst zählen</b><label>Startseite<select class="first-side" aria-label="Startseite '+escapeAttr(ex.name)+'"><option value="L">Links zuerst</option><option value="R">Rechts zuerst</option></select></label></div>';
+}
+function bindSides(root){
+ for(const select of root.querySelectorAll('.first-side')){
+  const exercise=select.closest('.exercise'),sets=[...exercise.querySelectorAll('.set')];
+  select.value=sets.find(s=>s.dataset.first)?.dataset.first||'L';
+  function order(){
+   for(const set of sets){
+    const row=set.querySelector('.side-fields');
+    row.dataset.first=select.value;
+    row.prepend(row.querySelector('[data-side="'+select.value+'"]'));
    }
-   const weight=document.createElement('label');weight.textContent='Gewicht oder Stack · falls noch leer';
-   const field=document.createElement('input');field.value=entry.w;field.maxLength=80;
-   field.oninput=()=>{original.w=field.value.trim();localSet(PENDING,pending)};
-   weight.append(field);node.append(weight);
-   if(entry.n.length){const notes=document.createElement('div');notes.className='tiny muted';notes.textContent=entry.n.join(' ');node.append(notes)}
   }
-  list.append(node);
+  order();
+  select.onchange=()=>{
+   order();
+   for(const set of sets){
+    set.dataset.first=select.value;
+    if(set.querySelector('.reps').value||set.hasAttribute('data-imported'))set.querySelector('.reps').dispatchEvent(new Event('input'));
+   }
+  };
+  for(const set of sets){
+   const hidden=set.querySelector('.reps');
+   for(const field of set.querySelectorAll('.side-reps')){
+    field.oninput=()=>{
+     const parts={};
+     for(const side of ['L','R']){
+      const value=set.querySelector('[data-side="'+side+'"] input').value.trim();
+      if(value&&!/^[1-9][0-9]?$/.test(value)){field.setCustomValidity('1 bis 99 Wiederholungen');return}
+      if(value)parts[side]=Number(value);
+     }
+     field.setCustomValidity('');
+     hidden.value=repsString(parts);
+     hidden.dispatchEvent(new Event('input'));
+    };
+    field.onblur=()=>hidden.dispatchEvent(new Event('blur'));
+   }
+  }
  }
- $('gymImportStatus').textContent='Vorhandene Gewichte bleiben erhalten. Nur diese zugeordneten Sätze werden importiert.';
- $('gymImportPanel').scrollIntoView?.({block:'start',behavior:'smooth'});
+}
+function metaFor(ex,day,code,sn,reps,first,existing){
+ const entries=imported(code,day,ex.dbIndex,sn);
+ if(!existing&&!entries.length&&!ex.unilateral)return null;
+ const values=sidesFromText(reps,ex.unilateral);
+ const items=entries.length?entries:existing?.items||[];
+ const cleaned=items.map(x=>{
+  const r=(x.side==='both'?['L','R']:[x.side]).map(k=>values[k]??null);
+  const corrected=x.corrected||ex.unilateral||r.some((v,i)=>v!==x.r?.[i]);
+  return {...x,r,corrected};
+ });
+ return {...existing,v:1,items:cleaned,values,first:ex.unilateral?first:undefined,
+  clips:[...new Set([...(existing?.clips||[]),...cleaned.map(x=>x.i)])],batch:entries.length?pending.id:existing?.batch};
+}
+function feedback(ex,rows){
+ const clips=rows.flatMap(r=>r.meta?.items||[]);
+ const notes=[];
+ if(clips.some(n=>n.rom))notes.push('Am Satzende wurde der Bewegungsweg kürzer. Nutze für die letzte Wiederholung denselben kontrollierten Endpunkt wie für die erste.');
+ const angle=Math.max(0,...clips.map(n=>Number(n.m)||0));
+ if(angle>18)notes.push('Der Oberkörperwinkel schwankte um etwa '+Math.round(angle)+'°. Prüfe, ob du zum Satzende Schwung holst.');
+ if(clips.some(n=>n.t>0&&n.t<1.2))notes.push('Sehr schnelle Wiederholungen. Bremse die Rückbewegung bewusst ab.');
+ if(ex.unilateral){
+  const pair=rows.map(r=>sidesFromText(r.reps,true)).find(v=>v.L&&v.R&&Math.abs(v.L-v.R)>=2);
+  if(pair)notes.push('Beginne mit '+(pair.L<pair.R?'links':'rechts')+' und gleiche den Bewegungsweg auf beiden Seiten an.');
+ }
+ notes.push(ex.cues[1]);
+ return notes.join(' ');
+}
+function recommendation(ex,rows){
+ const rule=getRule(ex.exerciseId);
+ const valid=rows.filter(r=>repMin(r.reps)!=null);
+ if(!valid.length)return {kind:'hold',text:'Halten · noch keine Wiederholungen erfasst.'};
+ const floor=Math.min(...valid.map(r=>repMin(r.reps)));
+ const weights=[...new Set(valid.map(r=>String(r.weight||'').trim().toLowerCase().replace(/\s+/g,'').replace(',','.').replace(/^(\d+(?:\.\d+)?)kg$/,'$1')))];
+ const kg=weights.length===1&&weights[0].match(/^(\d+(?:[.,]\d+)?)\s*(?:kg)?$/i);
+ function advice(delta,why){
+  const number=kg?Number(kg[1].replace(',','.')):null;
+  const target=number!==null&&number+delta>0?' · '+(number+delta).toLocaleString('de-DE',{maximumFractionDigits:2})+' kg':'';
+  const action=delta===0?'Halten':(delta>0?'Erhöhen +':'Verringern −')+Math.abs(delta).toLocaleString('de-DE')+' kg';
+  return {kind:delta===0?'hold':delta>0?'up':'down',text:action+target+' · '+why};
+ }
+
+ if(floor<rule.reduceBelow)return advice(floor<=rule.reduceBelow-2?-1:-.5,'Niedrigster Wert '+floor+' Wdh. · unter '+rule.reduceBelow+'.');
+ if(ex.unilateral&&valid.some(r=>{const s=sidesFromText(r.reps,true);return !s.L||!s.R}))return advice(0,'Eine Seite fehlt.');
+ if(valid.some(r=>r.meta?.items?.some(n=>n.rom||n.m>18)))return advice(0,'Bewegung zuerst stabilisieren.');
+ if(valid.length<ex.sets.length)return advice(0,'Noch nicht alle Arbeitssätze erfasst.');
+ if(weights.length>1)return advice(0,'Unterschiedliche Lasten. Sätze zuerst mit gleicher Last vergleichen.');
+ if(floor>=rule.increaseAt){
+  if(ex.exerciseId==='belt-squat')return advice(0,'Belastbarkeit der Standfläche vor einer Steigerung klären.');
+  return advice(floor>=rule.increaseAt+2?1:.5,'Alle Sätze bei mindestens '+rule.increaseAt+' Wdh.');
+ }
+ return advice(0,'Niedrigster Wert '+floor+' Wdh. · steigern ab '+rule.increaseAt+' in jedem Satz.');
+}
+function previousAdvice(ex,previous){
+ const rows=ex.sets.map((_,i)=>previous[ex.dbIndex+':'+(i+1)]).filter(r=>r?.reps).map(r=>({...r,meta:decodeMeta(r.exercise_name)}));
+ if(!rows.length)return '';
+ const rec=recommendation(ex,rows);
+ return '<div class="next-advice"><b>Nächstes Training · '+escapeHtml(rec.text)+'</b><div>'+escapeHtml(feedback(ex,rows))+'</div></div>';
 }
 function repMin(value){const a=parseNumbers(value);return a.length?Math.min(...a):null}
-function repMax(value){const a=parseNumbers(value);return a.length?Math.max(...a):null}
-function recommendation(ex,rows){
- const rule=getRule(ex.exerciseId),usable=rows.filter(r=>r.reps&&repMin(r.reps)!=null);
- if(!usable.length)return {text:'Noch keine eingetragenen Sätze.',kind:'hold'};
- const issues=usable.flatMap(r=>(r.meta?.items||[]).filter(n=>n.rom||(n.m??0)>18));
- const limited=usable.some(r=>(r.meta?.items||[]).some(n=>n.src!=='pose'||n.q!=='hoch'));
- if(usable.some(r=>r.meta?.items?.some(n=>n.q!=='hoch'&&!n.corrected)))return {text:'Last halten. Unsichere Wiederholungszahlen vor einer Steigerung prüfen.',kind:'hold'};
- if(usable.some(r=>repMin(r.reps)<rule.reduceBelow))return {text:'Gewicht prüfen: unter '+rule.reduceBelow+' Wdh. in mindestens einem Satz. Bei gleichem Setup eher eine kleine Stufe reduzieren.',kind:'down'};
- if(issues.length)return {text:'Gewicht halten oder leicht reduzieren, falls die geringere Bewegungsweite / Oberkörperbewegung nicht beabsichtigt war. Technik zuerst.',kind:'hold'};
- if(usable.every(r=>repMin(r.reps)>=rule.increaseAt)){
-  if(usable.length<ex.sets.length||limited)return {text:'Last halten. Erst steigern, wenn alle geplanten Sätze mit kontrollierter Technik im Zielbereich liegen.',kind:'hold'};
-  if(ex.exerciseId==='belt-squat')return {text:'Wiederholungsziel überschritten. Last erst nach geklärter Standflächen- und Gerätefreigabe steigern.',kind:'hold'};
-  return {text:'Kleinste Laststufe erhöhen, wenn alle Sätze sauber waren und die geplante Reserve eingehalten wurde.'+(limited?' Videoqualität war begrenzt – Technik zuerst bestätigen.':''),kind:limited?'hold':'up'};
- }
- if(usable.some(r=>repMin(r.reps)<rule.min))return {text:'Last zunächst halten. Zielbereich '+rule.min+'–'+rule.max+' Wdh.; bei wiederholtem Unterschreiten oder Formverlust reduzieren.',kind:'hold'};
- return {text:'Last halten; sauber auf '+rule.increaseAt+' Wdh. steigern und Reserve beachten.',kind:'hold'};
-}
 function notesText(meta){
  if(!meta?.items?.length)return '';
  return [...new Set(meta.items.flatMap(x=>x.n||[]))].join(' ');
 }
 function noteHtml(meta,label='Videoanalyse',open=false){
  if(!meta?.items?.length)return '';
- const counts=meta.values?repsString(meta.values):'',items=meta.items,quality=items.every(x=>x.q==='hoch'&&x.src==='pose')?'gute Erkennung':'Schätzung · kontrollieren';
- const notes=[...new Set(items.flatMap(x=>x.n||[]))];if(meta.recommendation)notes.push(meta.recommendation);
+ const counts=meta.values?repsString(meta.values):'',items=meta.items,quality=items.some(x=>x.side!=='single')?'selbst gezählt':'Video';
+ const notes=[...new Set(items.flatMap(x=>x.n||[]))];
  return `<details class="gym-set-note" ${open?'open':''}><summary>${escapeHtml(label)} · ${escapeHtml(counts)} Wdh. · ${escapeHtml(quality)}</summary><ul>${notes.map(n=>`<li>${escapeHtml(n)}</li>`).join('')}</ul></details>`;
 }
 function cue(ex){
@@ -203,7 +282,7 @@ function cue(ex){
 }
 function ruleInputs(ex){
  const r=getRule(ex.exerciseId);
- return `<details class="gym-rule-inline"><summary>Progression · ${r.min}–${r.max} Wdh.</summary><div class="gym-rule-grid" data-rule-id="${escapeAttr(ex.exerciseId)}"><label>Ziel min.<input type="number" min="1" max="40" class="rule-min" value="${r.min}"></label><label>Ziel max.<input type="number" min="1" max="40" class="rule-max" value="${r.max}"></label><label>Erhöhen ab<input type="number" min="2" max="50" class="rule-inc" value="${r.increaseAt}"></label><label>Reduzieren unter<input type="number" min="1" max="30" class="rule-dec" value="${r.reduceBelow}"></label><button type="button" class="btn secondary gym-rule-save">Speichern</button></div><div class="notice">Erhöhen nur bei sauberer Technik und passender Wiederholungsreserve. Bei Schmerzen abbrechen.</div></details>`;
+ return `<details class="gym-rule-inline"><summary>Progression · ${r.min}–${r.max} Wdh.</summary><div class="gym-rule-grid" data-rule-id="${escapeAttr(ex.exerciseId)}"><label>Ziel min.<input type="number" min="1" max="40" class="rule-min" value="${r.min}"></label><label>Ziel max.<input type="number" min="1" max="40" class="rule-max" value="${r.max}"></label><label>Erhöhen ab<input type="number" min="2" max="50" class="rule-inc" value="${r.increaseAt}"></label><label>Reduzieren unter<input type="number" readonly class="rule-dec" value="${r.reduceBelow}"></label><button type="button" class="btn secondary gym-rule-save">Speichern</button></div><div class="notice">Erhöhen nur bei sauberer Technik und passender Wiederholungsreserve. Bei Schmerzen abbrechen.</div></details>`;
 }
 function bindRules(root){
  root.querySelectorAll('.gym-rule-save').forEach(button=>button.addEventListener('click',()=>{
@@ -221,7 +300,7 @@ function bindRules(root){
 function makeReport(date,code,rows){
  const exercises=[];
  for(const ex of WORKOUTS[code]?.exercises||[]){
-  const entries=[...rows].filter(r=>r.exercise_index===ex.dbIndex&&r.completed&&r.reps).map(r=>({set:r.set_number,reps:r.reps,weight:r.weight,meta:decodeMeta(r.exercise_name)||getMeta(date,code,ex.dbIndex,r.set_number)}));
+  const entries=[...rows].filter(r=>r.exercise_index===ex.dbIndex&&r.completed&&r.reps).map(r=>({completed:true,set:r.set_number,reps:r.reps,weight:r.weight,meta:decodeMeta(r.exercise_name)||getMeta(date,code,ex.dbIndex,r.set_number)}));
   if(!entries.length)continue;
   const rec=recommendation(ex,entries);
   exercises.push({idx:ex.dbIndex,name:ex.name,entries,rec});
@@ -248,12 +327,15 @@ function displayReport(value){
   const ex=exerciseFor(value.code,item.idx),rec=ex?recommendation(ex,item.entries):item.rec;
   const row=document.createElement('article');row.className='gym-protocol-row';
   const head=document.createElement('b');head.textContent=item.name;row.append(head);
+  const advice=document.createElement('div');advice.className='gym-recommendation '+rec.kind;advice.textContent=rec.text;row.append(advice);
+  if(ex){const technique=document.createElement('p');technique.className='training-focus';technique.textContent=feedback(ex,item.entries);row.append(technique);
+   const setup=document.createElement('div');setup.className='tiny muted';setup.textContent=ex.cues[0];row.append(setup)}
   for(const set of item.entries){
    const el=document.createElement('div');el.className='tiny muted';
    el.textContent='Satz '+set.set+' · '+(set.weight?set.weight+' × ':'')+set.reps+' Wdh.';row.append(el);
-   if(set.meta){const note=document.createElement('div');note.className='gym-report-note';note.textContent=notesText(set.meta);row.append(note)}
+   if(set.meta?.items?.length){const note=document.createElement('div');note.className='gym-report-note';const seconds=set.meta.items.map(x=>x.t).filter(Boolean);note.textContent=seconds.length?'Ø '+seconds.join(' / ')+' s pro Wiederholung':'';if(note.textContent)row.append(note)}
   }
-  const msg=document.createElement('div');msg.className='gym-recommendation '+rec.kind;msg.textContent=rec.text;row.append(msg);
+
   list.append(row);
  }
  try{localSet(reportKey(),value)}catch{}
@@ -269,64 +351,29 @@ function receipt(batch,ids){
  try{localSet(RECEIPT_PREFIX+batch.id,value)}catch{}
  const link=$('gymReturnToFocus');link.href=FOCUS_URL+'#gym-ack='+encode(value);link.hidden=false;
 }
-async function applyPending(){
- if(importing||!user||!pending)return;
- if(pending.entries.some(e=>e.r.includes(null)))throw Error('Fehlende Wiederholungen ergänzen (1 bis 50 je Seite).');
- const batch=validate(pending),groups=groupEntries(batch),btn=$('gymImportAccept');importing=true;btn.disabled=true;
- const status=$('gymImportStatus');status.textContent='Prüfe bestehende Gewichtseinträge …';
- const ack=[];const failures=[];const overwrite=$('gymOverwrite').checked;
- try{
-  const cloud=await rowsFor(batch.date,batch.code),cache=readLocalDay(batch.date,batch.code);
-  for(const group of groups){
-   const key=group.idx+':'+group.set,old=currentRow(cloud,cache,key),ex=exerciseFor(batch.code,group.idx);
-   const existingMeta=decodeMeta(old?.exercise_name)||getMeta(batch.date,batch.code,group.idx,group.set);
-   // Idempotent re-import after navigation, retry or partial success.
-   if(cloud.get(key)?.completed&&existingMeta&&group.entries.every(e=>existingMeta.items?.some(item=>item.i===e.i&&JSON.stringify(item)===JSON.stringify(e)))&&!conflict(old,group,batch.code)&&(old?.weight||!group.entries.some(e=>e.w))){
-    ack.push(...group.entries.map(e=>e.i));continue;
-   }
-   if(conflict(old,group,batch.code)&&!overwrite){failures.push(ex.name+' Satz '+group.set+': vorhandene Wdh. weichen ab');continue}
-   const meta=mergedMeta(batch,group,old),reps=repsString(meta.values);
-   const planned=groups.filter(g=>g.idx===group.idx).map(g=>{
-    const current=currentRow(cloud,cache,g.idx+':'+g.set),m=mergedMeta(batch,g,current);
-    return {reps:repsString(m.values),meta:m};
-   });
-   const weight=old?.weight||group.entries.find(e=>e.w)?.w||'';
-   meta.recommendation=(weight?'Ausgangslast '+weight+' · ':'')+recommendation(ex,planned).text;
-   const row={user_id:user.id,session_date:batch.date,workout_code:batch.code,exercise_index:group.idx,set_number:group.set,exercise_name:nameWithMeta(ex.name,meta),weight:old?.weight||group.entries.find(e=>e.w)?.w||'',reps,completed:true,updated_at:new Date().toISOString()};
-   try{
-    // Preserve the weight already entered and any separately uploaded side.
-    const {error}=await sb.from('training_entries').upsert(row,{onConflict:'user_id,session_date,workout_code,exercise_index,set_number'});
-    if(error)throw error;
-    const {data:verified,error:readError}=await sb.from('training_entries').select('exercise_name,weight,reps,completed,updated_at').eq('user_id',user.id).eq('session_date',batch.date).eq('workout_code',batch.code).eq('exercise_index',group.idx).eq('set_number',group.set).maybeSingle();
-    const verifiedMeta=decodeMeta(verified?.exercise_name);
-    if(readError||!verified?.completed||verified.weight!==row.weight||verified.exercise_name!==row.exercise_name||verified.reps!==reps||!group.entries.every(e=>verifiedMeta?.clips.includes(e.i)))throw Error('Gespeicherte Auswertung nicht bestätigt.');
-    putMeta(batch.date,batch.code,group.idx,group.set,verifiedMeta);
-    const latestCache=readLocalDay(batch.date,batch.code);
-    latestCache[key]={weight:verified.weight||'',reps:verified.reps,pending:false,completed:true,updatedAt:verified.updated_at};
-    try{writeLocalDay(batch.date,batch.code,latestCache)}catch{}
-    ack.push(...group.entries.map(e=>e.i));
-   }catch(error){failures.push(ex.name+' Satz '+group.set+': '+(error.message||'Cloud-Fehler'))}
+async function confirmImport(code,day){
+ const batch=activeBatch(code,day);if(!batch)return;
+ const records=await rowsFor(day,code);
+ for(const group of groupEntries(batch)){
+  const row=records.get(group.idx+':'+group.set),meta=decodeMeta(row?.exercise_name);
+  const cache=readLocalDay(day,code)[group.idx+':'+group.set];
+  if(!row?.completed||!cache||row.reps!==cache.reps||row.weight!==cache.weight||!group.entries.every(x=>meta?.items?.some(m=>m.i===x.i))){
+   throw Error('Speicherung nicht vollständig bestätigt. Aufnahmen behalten.');
   }
-  if(!failures.length&&ack.length===batch.entries.length){
-   const confirmed=await rowsFor(batch.date,batch.code);
-   for(const group of groups){
-    const row=confirmed.get(group.idx+':'+group.set),meta=decodeMeta(row?.exercise_name);
-    if(!row?.completed||conflict(row,group,batch.code)||!group.entries.every(e=>meta?.items?.some(item=>item.i===e.i&&JSON.stringify(item)===JSON.stringify(e))))
-     throw Error('Bestätigung der vollständigen Einheit fehlt.');
-   }
-   if(batch.film)$('gymReturnToFocus').hidden=true;
-   else receipt(batch,ack);
-  }
-  if(failures.length){status.textContent=ack.length+' Videos bestätigt; '+failures.length+' Sätze offen. '+failures.join(' · ')+' · Alle Videos bleiben bis zur vollständigen Bestätigung erhalten.'}
-  else {status.textContent=ack.length+' Aufnahmen ausgewertet. Satzdaten gespeichert und geprüft.'+(batch.film?' Die Aufnahmen kannst du jetzt in FocusFrame löschen.':'');localStorage.removeItem(PENDING);pending=null;btn.hidden=true;$('gymImportPanel').hidden=true}
-  await refreshReport(batch.date,batch.code);
-  if(!failures.length)$('gymReport').scrollIntoView?.({block:'start'});
-  if(batch.date===dateKey()){selectedWorkout=batch.code;await switchView('training')}else if(selectedWorkout===batch.code)await renderTraining();
- }catch(error){status.textContent='Import konnte nicht abgeschlossen werden: '+error.message+' · Videos bleiben erhalten.'}
- finally{importing=false;btn.disabled=false}
+ }
+ if(!batch.film)receipt(batch,batch.entries.map(e=>e.i));
+ $('gymImportStatus').textContent='Satzdaten gespeichert und geprüft.';
+ localStorage.removeItem(PENDING);pending=null;$('gymImportPanel').hidden=true;
 }
 function loadText(text){
- const value=validate(JSON.parse(text),true);$('gymOverwrite').checked=false;pending=value;localSet(PENDING,value);$('gymImportAccept').hidden=false;preview();
+ const raw=JSON.parse(text);
+ if(raw?.code==='T5'&&raw.entries?.some?.(e=>e.e===40)){
+  if(!confirm('Dieser Film enthält die frühere Schulterübung. Hast du diese Sätze im Stehen mit der Langhantel gemacht? Bei Abbrechen bleibt der Plan unverändert.'))return;
+  for(const entry of raw.entries)if(entry.e===40){entry.e=41;entry.n=[];entry.w=''}
+ }
+ const value=validate(raw,true);
+ pending=value;localSet(PENDING,value);
+ return preview();
 }
 async function analyzeBundle(file){
  if(importing)throw Error('Eine Session wird bereits verarbeitet.');
@@ -350,11 +397,12 @@ async function analyzeBundle(file){
    try{
     const result=await GymAnalysis.analyze(video,ex.exerciseId,{side:row.side,start:row.start||0,end:row.end||undefined,onProgress:p=>status.textContent=`Video ${index+1}/${items.length}: ${ex.name} · ${Math.round(p*100)} %`});
     const expected=row.side==='both'?2:1;
+    if(ex.unilateral){entries.push({first:row.first,i:row.i,e:row.e,s:row.s,side:row.side,r:Array(expected).fill(null),q:result.confidence,src:result.source,n:result.notes,t:result.cadence,rom:result.shorter,m:result.movement});continue}
     if(result.counts.length!==expected||result.counts.some(n=>n<1||n>50)){skipped.push(ex.name+' Satz '+row.s);continue}
-    entries.push({i:row.i,e:row.e,s:row.s,side:row.side,r:result.counts,q:result.confidence,src:result.source,n:result.notes,t:result.cadence,rom:result.shorter,m:result.movement,corrected:false});
+    entries.push({first:row.first,i:row.i,e:row.e,s:row.s,side:row.side,r:result.counts,q:result.confidence,src:result.source,n:result.notes,t:result.cadence,rom:result.shorter,m:result.movement,corrected:false});
    }catch{skipped.push(ex.name+' Satz '+row.s)}
   }
-  if(!entries.length)throw Error('Keine Wiederholungen zuverlässig erkannt. Videos bleiben in Focus erhalten.');
+  for(const {row} of items)if(!entries.some(e=>e.i===row.i))entries.push({first:row.first,i:row.i,e:row.e,s:row.s,side:row.side,r:Array(row.side==='both'?2:1).fill(null),q:'unzureichend',src:'manual',n:[]});
   loadText(JSON.stringify({v:1,id:m.id,date:m.date,code:m.code,entries}));
   if(skipped.length)status.textContent='Nicht eindeutig erkannt: '+skipped.join(', ')+'. Diese Videos bleiben in Focus erhalten; bitte dort kontrollieren.';
  }finally{importing=false;try{await wake?.release()}catch{}}
@@ -367,7 +415,10 @@ function initialize(){
   try{const value=await navigator.clipboard.readText();loadText(value)}catch{$('gymPasteBox').hidden=false;$('gymPasteText').focus()}};
  $('gymPasteAccept').onclick=()=>{try{loadText($('gymPasteText').value);$('gymPasteBox').hidden=true}catch(e){$('gymImportStatus').textContent=e.message}};
  $('gymImportDate').addEventListener('change',e=>{if(pending&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){pending.date=e.target.value;localSet(PENDING,pending);preview()}});
- $('gymImportAccept').onclick=()=>applyPending().catch(e=>{$('gymImportStatus').textContent=e.message});
+ $('gymImportCancel').onclick=()=>{
+  pending=null;localStorage.removeItem(PENDING);trainingDate=dateKey();
+  $('gymImportPanel').hidden=true;$('gymImportStatus').textContent='';renderTraining()
+ };
  $('gymImportFile').addEventListener('change',async e=>{
   const file=e.target.files?.[0];if(!file)return;
   try{if(file.name.toLowerCase().endsWith('.mp4')||file.type==='video/mp4'){
@@ -386,7 +437,7 @@ function initialize(){
 }
 async function afterLogin(){
  if(!user)return;
- if(pending){await switchView('training');preview()}
+ if(pending){await preview()}
  else{const last=localGet(reportKey());if(last){displayReport(last);$('gymReport').open=false}}
 }
 function noteFromRow(row,date,code,idx,set){
@@ -399,6 +450,7 @@ async function saveSession(input){
  const {data,error}=await sb.auth.getSession();
  if(error||!data?.session?.user||!user||user.id!==data.session.user.id)throw Error('FitPlan-Anmeldung fehlt.');
  const uid=user.id,batch=validate(input);
+ if(batch.entries.some(e=>exerciseFor(batch.code,e.e).unilateral))throw Error('Einseitige Übungen in Proteinplan links und rechts selbst eintragen.');
  if(batch.entries.some(e=>!e.n.length||e.q!=='hoch'||e.src!=='pose'))throw Error('Unsichere Analyse. Bitte Ergebnisse prüfen.');
  const groups=groupEntries(batch),cloud=await rowsFor(batch.date,batch.code),cache=readLocalDay(batch.date,batch.code);
  const writes=groups.map(group=>{
@@ -445,5 +497,5 @@ async function saveSession(input){
  localSet(reportKey(),makeReport(batch.date,batch.code,[...verified.values()]));
  return {id:batch.id,ids:batch.entries.map(e=>e.i)};
 }
-global.FitGym={loadText,applyPending,saveSession,initialize,afterLogin,decodeMeta,nameWithMeta,noteFromRow,getMeta,putMeta,ruleInputs,bindRules,cue,noteHtml,recommendation,refreshReport,preview,_test:{validate,valuesFor,repsString,mergedMeta,conflict,getRule,parseNumbers}};
+global.FitGym={activeDate:code=>pending?.code===code?pending.date:null,activeBatch,imported,manualFields,startControl,bindSides,metaFor,previousAdvice,confirmImport,feedback,loadText,saveSession,initialize,afterLogin,decodeMeta,nameWithMeta,noteFromRow,getMeta,putMeta,ruleInputs,bindRules,cue,noteHtml,recommendation,refreshReport,preview,_test:{validate,valuesFor,repsString,mergedMeta,conflict,getRule,parseNumbers}};
 })(window);
