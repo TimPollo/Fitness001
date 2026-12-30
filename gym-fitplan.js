@@ -15,11 +15,11 @@ const defaults={
  'lat-pulldown':[8,10,11,6],'chest-supported-cable-row':[8,10,11,6],'belt-squat':[8,10,11,6],
  'barbell-rdl':[6,10,11,6],'standing-barbell-press':[8,12,13,6],
  'seated-bayesian-curl':[8,12,13,6],'cable-rope-hammer-curl':[8,12,13,6],'cable-spider-curl':[8,12,13,6],
- 'incline-cable-fly':[10,15,16,6],'high-to-low-cable-fly':[10,15,16,6],
- 'cuffed-lateral-raise':[12,20,21,6],'db-reverse-fly':[12,20,21,6],
- 'seated-overhead-rope-extension':[10,15,16,6],'unilateral-prone-leg-curl':[10,15,16,6],
- 'unilateral-leg-extension':[10,15,16,6],'calf-raise-block':[10,15,16,6],
- 'kneeling-cable-crunch':[10,15,16,6],'straight-arm-pulldown':[10,15,16,6]
+ 'incline-cable-fly':[10,12,12,6],'high-to-low-cable-fly':[10,12,12,6],
+ 'cuffed-lateral-raise':[10,12,12,6],'db-reverse-fly':[10,12,12,6],
+ 'seated-overhead-rope-extension':[10,12,12,6],'unilateral-prone-leg-curl':[10,12,12,6],
+ 'unilateral-leg-extension':[10,12,12,6],'calf-raise-block':[10,12,12,6],
+ 'kneeling-cable-crunch':[10,12,12,6],'straight-arm-pulldown':[10,12,12,6]
 };
 const $=id=>document.getElementById(id);
 let pending=null,importing=false,report=null;
@@ -147,6 +147,8 @@ async function preview(){
   trainingDate=pending.date;
   $('gymReport').open=false;
   $('gymImportDate').value=pending.date;
+  $('gymImportDay').replaceChildren(...Object.entries(WORKOUTS).map(([code,w])=>new Option(code+' · '+w.day+' · '+w.name,code)));
+  $('gymImportDay').value=pending.code;
   $('gymImportPanel').hidden=false;
   $('gymImportTitle').textContent=WORKOUTS[pending.code].name;
   await switchView('training');
@@ -243,15 +245,20 @@ function recommendation(ex,rows){
  const kg=weights.length===1&&weights[0].match(/^(\d+(?:[.,]\d+)?)\s*(?:kg)?$/i);
  function advice(delta,why){
   const number=kg?Number(kg[1].replace(',','.')):null;
-  const target=number!==null&&number+delta>0?' · '+(number+delta).toLocaleString('de-DE',{maximumFractionDigits:2})+' kg':'';
-  const action=delta===0?'Halten':(delta>0?'Erhöhen +':'Verringern −')+Math.abs(delta).toLocaleString('de-DE')+' kg';
+  const stack=weights.length===1&&weights[0].match(/^(\d+(?:\.\d+)?)p(?:\+(\d+(?:\.\d+)?)(?:kg)?)?$/);
+  let target=number!==null&&number+delta>0?' · '+(number+delta).toLocaleString('de-DE',{maximumFractionDigits:2})+' kg':'';
+  if(stack){
+   const extra=Number(stack[2]||0)+delta;
+   if(extra>=0)target=' · '+stack[1].replace('.',',')+'P'+(extra?' + '+extra.toLocaleString('de-DE')+' kg':'');
+  }
+  const action=delta===0?'Halten ±0 kg':(delta>0?'Erhöhen +':'Verringern −')+Math.abs(delta).toLocaleString('de-DE')+' kg';
   return {kind:delta===0?'hold':delta>0?'up':'down',text:action+target+' · '+why};
  }
 
  if(floor<rule.reduceBelow)return advice(floor<=rule.reduceBelow-2?-1:-.5,'Niedrigster Wert '+floor+' Wdh. · unter '+rule.reduceBelow+'.');
  if(ex.unilateral&&valid.some(r=>{const s=sidesFromText(r.reps,true);return !s.L||!s.R}))return advice(0,'Eine Seite fehlt.');
  if(valid.some(r=>r.meta?.items?.some(n=>n.rom||n.m>18)))return advice(0,'Bewegung zuerst stabilisieren.');
- if(valid.length<ex.sets.length)return advice(0,'Noch nicht alle Arbeitssätze erfasst.');
+ if(valid.length<ex.sets.length&&!valid.every(r=>r.completed))return advice(0,'Weitere Sätze offen. Beim Abschluss zählen die erfassten Sätze.');
  if(weights.length>1)return advice(0,'Unterschiedliche Lasten. Sätze zuerst mit gleicher Last vergleichen.');
  if(floor>=rule.increaseAt){
   if(ex.exerciseId==='belt-squat')return advice(0,'Belastbarkeit der Standfläche vor einer Steigerung klären.');
@@ -261,9 +268,12 @@ function recommendation(ex,rows){
 }
 function previousAdvice(ex,previous){
  const rows=ex.sets.map((_,i)=>previous[ex.dbIndex+':'+(i+1)]).filter(r=>r?.reps).map(r=>({...r,meta:decodeMeta(r.exercise_name)}));
- if(!rows.length)return '';
+ if(!rows.length){
+  const last=ex.sets.map((_,i)=>previous[ex.dbIndex+':'+(i+1)]).find(r=>r?.weight);
+  return '<div class="next-advice">'+(last?'Halten ±0 kg · '+escapeHtml(last.weight)+' · '+escapeHtml(last.source)+'. ':'')+'Noch keine Wiederholungen zum Vergleich.</div>';
+ }
  const rec=recommendation(ex,rows);
- return '<div class="next-advice"><b>Nächstes Training · '+escapeHtml(rec.text)+'</b><div>'+escapeHtml(feedback(ex,rows))+'</div></div>';
+ return '<div class="next-advice"><b>Heute · aus '+escapeHtml(rows[0].source)+'<br>'+escapeHtml(rec.text)+'</b><div>'+escapeHtml(feedback(ex,rows))+'</div></div>';
 }
 function repMin(value){const a=parseNumbers(value);return a.length?Math.min(...a):null}
 function notesText(meta){
@@ -278,7 +288,7 @@ function noteHtml(meta,label='Videoanalyse',open=false){
 }
 function cue(ex){
  const r=getRule(ex.exerciseId),sets=ex.sets.length;
- return sets+' Arbeitssatz'+(sets>1?'e':'')+' · '+r.min+'–'+r.max+' Wdh.'+(ex.unilateral?' · je Seite':'');
+ return sets+(sets>1?' Arbeitssätze':' Arbeitssatz')+' · '+r.min+'–'+r.max+' Wdh.'+(ex.unilateral?' · je Seite':'');
 }
 function ruleInputs(ex){
  const r=getRule(ex.exerciseId);
@@ -293,7 +303,7 @@ function bindRules(root){
   const ex=WORKOUTS[selectedWorkout]?.exercises.find(e=>e.exerciseId===id);
   const outer=row.closest('.exercise');if(ex&&outer)outer.querySelector('.cue').firstChild.textContent=cue(ex);
   row.closest('details').querySelector('summary').textContent='Progression · '+r.min+'–'+r.max+' Wdh.';
-  button.textContent='Gespeichert ✓';
+  button.textContent='Gespeichert ✓';outer?.dispatchEvent(new Event('rules'));
   if(report)displayReport(report);
  }));
 }
@@ -329,7 +339,7 @@ function displayReport(value){
   const head=document.createElement('b');head.textContent=item.name;row.append(head);
   const advice=document.createElement('div');advice.className='gym-recommendation '+rec.kind;advice.textContent=rec.text;row.append(advice);
   if(ex){const technique=document.createElement('p');technique.className='training-focus';technique.textContent=feedback(ex,item.entries);row.append(technique);
-   const setup=document.createElement('div');setup.className='tiny muted';setup.textContent=ex.cues[0];row.append(setup)}
+   const setup=document.createElement('div');setup.className='tiny muted';setup.textContent=[ex.cues[0],ex.dbIndex===28?ex.cues[2]:''].filter(Boolean).join(' ');row.append(setup)}
   for(const set of item.entries){
    const el=document.createElement('div');el.className='tiny muted';
    el.textContent='Satz '+set.set+' · '+(set.weight?set.weight+' × ':'')+set.reps+' Wdh.';row.append(el);
@@ -414,6 +424,20 @@ function initialize(){
   if(window.webkit?.messageHandlers?.pasteFilm){window.webkit.messageHandlers.pasteFilm.postMessage('paste');return}
   try{const value=await navigator.clipboard.readText();loadText(value)}catch{$('gymPasteBox').hidden=false;$('gymPasteText').focus()}};
  $('gymPasteAccept').onclick=()=>{try{loadText($('gymPasteText').value);$('gymPasteBox').hidden=true}catch(e){$('gymImportStatus').textContent=e.message}};
+ $('gymImportDay').onchange=e=>{
+  if(!pending)return;
+  const code=e.target.value;
+  try{
+   const entries=pending.entries.map(entry=>{
+    const from=exerciseFor(pending.code,entry.e);
+    const to=WORKOUTS[code].exercises.find(x=>x.exerciseId===from.exerciseId);
+    if(!to||entry.s>to.sets.length)throw Error(from.name+' · Satz '+entry.s+' fehlt in '+code+'. Bitte in FocusFrame unter „Training wählen“ zuordnen und neu kopieren.');
+    return {...entry,e:to.dbIndex};
+   });
+   const batch=validate({...pending,code,entries},true);
+   localSet(PENDING,batch);pending=batch;preview();
+  }catch(err){e.target.value=pending.code;$('gymImportStatus').textContent=err.message}
+ };
  $('gymImportDate').addEventListener('change',e=>{if(pending&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){pending.date=e.target.value;localSet(PENDING,pending);preview()}});
  $('gymImportCancel').onclick=()=>{
   pending=null;localStorage.removeItem(PENDING);trainingDate=dateKey();
@@ -497,5 +521,5 @@ async function saveSession(input){
  localSet(reportKey(),makeReport(batch.date,batch.code,[...verified.values()]));
  return {id:batch.id,ids:batch.entries.map(e=>e.i)};
 }
-global.FitGym={activeDate:code=>pending?.code===code?pending.date:null,activeBatch,imported,manualFields,startControl,bindSides,metaFor,previousAdvice,confirmImport,feedback,loadText,saveSession,initialize,afterLogin,decodeMeta,nameWithMeta,noteFromRow,getMeta,putMeta,ruleInputs,bindRules,cue,noteHtml,recommendation,refreshReport,preview,_test:{validate,valuesFor,repsString,mergedMeta,conflict,getRule,parseNumbers}};
+global.FitGym={batchId:()=>pending?.id,activeDate:code=>pending?.code===code?pending.date:null,activeBatch,imported,manualFields,startControl,bindSides,metaFor,previousAdvice,confirmImport,feedback,loadText,saveSession,initialize,afterLogin,decodeMeta,nameWithMeta,noteFromRow,getMeta,putMeta,ruleInputs,bindRules,cue,noteHtml,recommendation,refreshReport,preview,_test:{validate,valuesFor,repsString,mergedMeta,conflict,getRule,parseNumbers}};
 })(window);

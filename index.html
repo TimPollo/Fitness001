@@ -190,6 +190,12 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
 .manual-count b{color:#ffd58b}.manual-count label{display:flex;align-items:center;gap:12px;margin:6px 0 0}.manual-count select{font-size:16px;flex:1;min-width:0;min-height:44px}
 .next-advice b,.training-focus{display:block;color:var(--text);margin-bottom:6px}
 .next-advice div{color:#c3c4cd}
+.live-plan{border-left:3px solid #73e0a1;font-weight:650}
+.exercise-progress{margin-top:7px}.prior .next-advice{border:1px solid #38383c}
+.workout-head label{flex:0 0 auto;font-size:12px}
+#sessionDay{display:block;margin-top:5px}
+#sessionDay[hidden],.live-plan[hidden]{display:none}
+
 .set:has(.side-fields) .inputs{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
 .side-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .side-fields label{margin:0;min-width:0}.side-fields input{margin-top:5px;text-align:center;padding:6px}
@@ -281,7 +287,7 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
     </div>
     <div id="gymImportPanel" class="card flat" hidden>
       <div class="eyebrow">Training aus FocusFrame</div><h3 id="gymImportTitle"></h3>
-      <label for="gymImportDate">Trainingsdatum</label><input id="gymImportDate" type="date">
+      <label for="gymImportDay">Zieltraining</label><select id="gymImportDay"></select><label for="gymImportDate">Trainingsdatum</label><input id="gymImportDate" type="date">
       <button id="gymImportCancel" class="btn ghost small">Importansicht schließen</button>
     </div>
     <div id="gymImportStatus" class="statusline" aria-live="polite"></div>
@@ -290,8 +296,8 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
       <a id="gymReturnToFocus" class="btn secondary full gym-action-link" href="https://timpollo.github.io/FocusApp-/" hidden>Zu Focus zurück · bestätigte Videos freigeben ›</a>
     </details>
     <div class="segmented" id="workoutTabs"></div>
-    <div class="card"><div class="workout-head"><div><div class="eyebrow" id="workoutCode"></div><h2 id="workoutTitle"></h2></div><span class="pill white" id="workoutDay"></span></div><div id="workoutExtra"></div><div id="warmupRoot"></div><div id="exerciseList"></div><div class="savebar" id="workoutSavebar"><button id="finishWorkoutBtn" class="btn full">Training abschließen</button><div class="save-note">Nur eingetragene Sätze werden abgeschlossen. Beim zweiten Satz oder optionalen Übungen darfst du die Eingaben leer lassen.</div></div></div>
-    <div class="card flat"><div class="eyebrow">Satzprotokolle</div><h3>Auswertung abrufen</h3><div class="progress-selector"><div><label>Trainingsdatum</label><input id="gymReportDate" type="date"></div><div><label>Trainingstag</label><select id="gymReportDay"></select></div></div><div class="row wrap" style="margin-top:10px"><button id="gymReportLoad" class="btn secondary">Protokoll anzeigen</button><button id="gymReportOpen" class="btn ghost">Heutigen Satzbericht</button></div><details class="gym-rule-inline"><summary>Wie wird die Last empfohlen?</summary><p class="tiny muted">Es zählt der niedrigste Wert über alle Sätze und Seiten. Bei 5 Wiederholungen um 0,5 kg reduzieren, bei 4 oder weniger um 1 kg. Ab 6 halten, bis jeder geplante Satz die Steigerungsschwelle erreicht. Dann bei stabiler Technik um 0,5 kg erhöhen, ab zwei zusätzlichen Wiederholungen um 1 kg. Die Schwelle steht unter Progression. Die Analyse misst Bewegung und kann weder Muskelversagen noch Schmerz noch Muskelwachstum sicher feststellen.</p><p class="tiny"><a href="https://www.evogennutrition.com/blogs/news/increase-the-weight" target="_blank" rel="noopener">Hany Rambod · Gewicht steigern</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/33433148/" target="_blank" rel="noopener">Last und Hypertrophie · Meta-Analyse</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/25601394/" target="_blank" rel="noopener">Wiederholungsdauer</a></p></details></div>
+    <div class="card"><div class="workout-head"><div><div class="eyebrow" id="workoutCode"></div><h2 id="workoutTitle"></h2></div><label><span id="workoutDay"></span><input id="sessionDay" aria-label="Trainingsdatum wählen" type="date" style="width:142px;min-width:0;padding:6px"></label></div><div id="workoutExtra"></div><div id="warmupRoot"></div><div id="exerciseList"></div><div class="savebar" id="workoutSavebar"><button id="finishWorkoutBtn" class="btn full">Training abschließen</button><div class="save-note">Nur eingetragene Sätze werden abgeschlossen. Beim zweiten Satz oder optionalen Übungen darfst du die Eingaben leer lassen.</div></div></div>
+    <div class="card flat"><div class="eyebrow">Satzprotokolle</div><h3>Auswertung abrufen</h3><div class="progress-selector"><div><label>Trainingsdatum</label><input id="gymReportDate" type="date"></div><div><label>Trainingstag</label><select id="gymReportDay"></select></div></div><div class="row wrap" style="margin-top:10px"><button id="gymReportLoad" class="btn secondary">Protokoll anzeigen</button><button id="gymReportOpen" class="btn ghost">Heutigen Satzbericht</button></div><details class="gym-rule-inline"><summary>Wie wird die Last empfohlen?</summary><p class="tiny muted">Es zählt der niedrigste Wert über alle Sätze und Seiten. Bei 5 Wiederholungen um 0,5 kg reduzieren, bei 4 oder weniger um 1 kg. Ab 6 halten, bis jeder erfasste Satz die Steigerungsschwelle erreicht. Dann bei stabiler Technik um 0,5 kg erhöhen, ab zwei zusätzlichen Wiederholungen um 1 kg. Die Schwelle steht unter Progression. Beim Seitheben sind 10–12 saubere Wiederholungen mit etwa 1–2 Wiederholungen in Reserve ein praktischer Zielbereich. Es gibt keine einzelne optimale Wiederholungszahl für Muskelaufbau. Die Analyse misst Bewegung und kann weder Muskelversagen noch Schmerz noch Muskelwachstum sicher feststellen.</p><p class="tiny"><a href="https://pubmed.ncbi.nlm.nih.gov/38970765/" target="_blank" rel="noopener">Nähe zum Muskelversagen</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/33433148/" target="_blank" rel="noopener">Last und Hypertrophie · Meta-Analyse</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/25601394/" target="_blank" rel="noopener">Wiederholungsdauer</a></p></details></div>
     <div class="card flat return-link"><div><div class="eyebrow">Bei Bedarf</div><h3 style="margin:5px 0">14-Tage-Wiedereinstieg</h3><span id="returnLinkBadge" class="pill">nicht aktiv</span></div><button id="openReturnBtn" class="btn secondary">Öffnen ›</button></div>
   </section>
 
@@ -381,8 +387,8 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
   <button class="tab" data-view="bodyweight"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M6 7.5h12"></path><path d="M4.5 9a4.5 4.5 0 0 1 4.5-4.5h6A4.5 4.5 0 0 1 19.5 9v6a4.5 4.5 0 0 1-4.5 4.5H9A4.5 4.5 0 0 1 4.5 15Z"></path><path d="M12 9.5l2 2"></path></svg></span><span>Gewicht</span></button>
   <button class="tab" data-view="progress"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M5 19V9"></path><path d="M12 19V5"></path><path d="M19 19v-7"></path></svg></span><span>Fortschritt</span></button>
 </nav>
-<script src="gym-analysis.js?v=11"></script>
-<script src="gym-fitplan.js?v=11"></script>
+<script src="gym-analysis.js?v=12"></script>
+<script src="gym-fitplan.js?v=12"></script>
 <script>
 const SUPABASE_URL="https://korenyaxchoojrsenypc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_mAzRO8wGgj9hh3ZW3TdNCw_gHiEH088";
@@ -528,7 +534,7 @@ const WORKOUTS={
         "dbIndex": 20,
         "exerciseId": "db-flat-bench-press",
         "name": "Kurzhantel-Bankdrücken auf Flachbank",
-        "cue": "2 Arbeitssatze · 8–12 Wdh.",
+        "cue": "2 Arbeitssätze · 8–10 Wdh.",
         "cues": [
           "Flachbank 0°. Füße fest am Boden, Schulterblätter ruhig am Polster.",
           "Unterarme unten senkrecht halten. Beide Hanteln auf derselben Höhe über der mittleren Brust stoppen.",
@@ -549,7 +555,7 @@ const WORKOUTS={
         "dbIndex": 21,
         "exerciseId": "incline-cable-fly",
         "name": "Kabel-Flys liegend auf Schrägbank",
-        "cue": "2 Arbeitssatze · 10–15 Wdh.",
+        "cue": "2 Arbeitssätze · 10–12 Wdh.",
         "cues": [
           "Lehne als Startwert 30° zur Waagerechten. Bank mittig zwischen den tiefen Rollen ausrichten.",
           "Ellbogenwinkel im Bogen beibehalten. Die Griffe über der oberen Brust zusammenführen, ohne die Schultern vorzurollen.",
@@ -570,7 +576,7 @@ const WORKOUTS={
         "dbIndex": 22,
         "exerciseId": "lat-pulldown",
         "name": "Latzug sitzend mit Zugstange",
-        "cue": "2 Arbeitssatze · 8–12 Wdh.",
+        "cue": "2 Arbeitssätze · 8–10 Wdh.",
         "cues": [
           "Oberschenkelpolster knapp anlegen. Füße flach, Oberkörper etwa 10–15° zurückgeneigt.",
           "Stange vor dem Kopf zur oberen Brust führen. Beim Hochlassen den Oberkörper ruhig halten.",
@@ -591,9 +597,9 @@ const WORKOUTS={
         "dbIndex": 23,
         "exerciseId": "chest-supported-cable-row",
         "name": "Kabelrudern an Schrägbank, brustgestützt mit Ergo-Griff",
-        "cue": "2 Arbeitssatze · 8–12 Wdh.",
+        "cue": "2 Arbeitssätze · 8–10 Wdh.",
         "cues": [
-          "Lehne zunächst 45° zur Waagerechten. Brust am Polster, tiefe Rolle mittig davor.",
+          "Bank auf 45° stellen. Weißes Polster zwischen Brust und Lehne schieben. Tiefe Rolle mittig vor der Bank ausrichten.",
           "Griff zu den unteren Rippen ziehen und kurz stoppen. Die Brust bleibt auch beim Vorlassen am Polster.",
           "Rumpf ruhig halten und Schwung vermeiden."
         ],
@@ -612,11 +618,11 @@ const WORKOUTS={
         "dbIndex": 24,
         "exerciseId": "cuffed-lateral-raise",
         "name": "Kabel-Seitheben mit Manschette und gebeugtem Arm",
-        "cue": "2 Arbeitssatze · 12–20 Wdh. · je Seite",
+        "cue": "2 Arbeitssätze · 10–12 Wdh. · je Seite",
         "cues": [
           "Rolle unter Hüfthöhe. Manschette fest anlegen und den Ellbogen etwa 60–90° beugen.",
           "Ellbogen leicht vor dem Körper bis ungefähr Schulterhöhe führen. Schulter und Hüfte bleiben ruhig.",
-          "Mit freier Hand abstützen, Last reduzieren und vor starkem Schulterhochziehen stoppen."
+          "Mit freier Hand abstützen. Die Schulter beim Heben ruhig halten und kontrolliert absenken."
         ],
         "sets": [
           [
@@ -634,7 +640,7 @@ const WORKOUTS={
         "dbIndex": 25,
         "exerciseId": "db-reverse-fly",
         "name": "Kurzhantel-Reverse-Flys bäuchlings auf Schrägbank",
-        "cue": "1 Arbeitssatz · 12–20 Wdh.",
+        "cue": "1 Arbeitssatz · 10–12 Wdh.",
         "cues": [
           "Lehne zunächst 30° zur Waagerechten. Brust ablegen und Füße breit aufstellen.",
           "Die Ellbogen seitlich auseinanderführen. Bleibt die Brust auf der Bank, kommt der Schwung nicht aus dem Rücken.",
@@ -651,11 +657,11 @@ const WORKOUTS={
         "dbIndex": 26,
         "exerciseId": "seated-bayesian-curl",
         "name": "Sitzender einarmiger Cable Stretch Curl (Einzelgriff)",
-        "cue": "2 Arbeitssatze · 10–15 Wdh. · je Seite",
+        "cue": "2 Arbeitssätze · 8–12 Wdh. · je Seite",
         "cues": [
-          "Rückenlehne zunächst 75° zur Waagerechten. Die tiefe Rolle liegt hinter dem arbeitenden Arm.",
-          "Oberarm leicht hinter dem Rumpf halten. Beim Beugen den Ellbogen nicht nach vorn schieben.",
-          "Langsam in angenehme Dehnung zurück; bei störender Lehne stehend ausführen."
+          "Bank auf 60° stellen. Weißes Polster auflegen und etwas nach außen schieben, bis der Oberarm an der Bank anliegt.",
+          "Griff außen fassen. Tiefe Rolle hinter dem Arm ausrichten und den Oberarm beim Beugen an der Bank lassen.",
+          "Kontrolliert bis zur angenehmen Dehnung ablassen."
         ],
         "sets": [
           [
@@ -673,7 +679,7 @@ const WORKOUTS={
         "dbIndex": 27,
         "exerciseId": "cable-rope-hammer-curl",
         "name": "Hammer Curls stehend am tiefen Kabelseil",
-        "cue": "1 Arbeitssatz · 10–15 Wdh.",
+        "cue": "1 Arbeitssatz · 8–12 Wdh.",
         "cues": [
           "Tiefes Seil, Daumen nach oben. Knie locker und Ellbogen neben den Rippen halten.",
           "Nur die Unterarme bewegen. Beim Senken die Hüfte unter dem Brustkorb halten.",
@@ -689,12 +695,12 @@ const WORKOUTS={
       {
         "dbIndex": 28,
         "exerciseId": "seated-overhead-rope-extension",
-        "name": "Sitzendes Überkopf-Trizepsstrecken am Kabelseil",
-        "cue": "2 Arbeitssatze · 10–15 Wdh.",
+        "name": "Überkopf-Trizepsstrecken im Sitzen · SZ-Stange am Kabel",
+        "cue": "2 Arbeitssätze · 10–12 Wdh.",
         "cues": [
-          "Lehne zunächst 80° zur Waagerechten. Rücken zum Turm, Seil hinter dem Kopf.",
-          "Rippen unten halten. Die Ellbogen bleiben beim Strecken möglichst am selben Punkt.",
-          "Falls die Bank rutscht, im stabilen Ausfallschritt arbeiten."
+          "Bank auf 30°, Bankpolster ganz oben einrasten. Weißes Polster als geraden Ausgleich auflegen. Kabelturm auf die dritte Höhe von unten stellen.",
+          "Mit dem Rücken zum Turm die SZ-Stange hinter dem Kopf führen. Beim Strecken Ellbogen ruhig und Rippen unten halten.",
+          "Deine Stütz-Notiz · 20-kg-Scheiben. Nur an dafür zugelassenen Halterungen verwenden. Keine losen Scheiben als Sicherung. Bei rutschender Bank abbrechen."
         ],
         "sets": [
           [
@@ -728,7 +734,7 @@ const WORKOUTS={
         "dbIndex": 29,
         "exerciseId": "unilateral-prone-leg-curl",
         "name": "Einbeiniger Leg Curl liegend am TrainHard-Modul",
-        "cue": "2 Arbeitssatze · 12–15 Wdh. · je Seite",
+        "cue": "2 Arbeitssätze · 10–12 Wdh. · je Seite",
         "cues": [
           "Bank flach bei 0°, sofern das Modul dafür vorgesehen ist. Knie an der Drehachse ausrichten und Polster über der Ferse einstellen.",
           "Ferse zum Gesäß führen. Sobald die Hüfte vom Polster abhebt, den Bewegungsweg verkürzen und die Rückbewegung bremsen.",
@@ -750,7 +756,7 @@ const WORKOUTS={
         "dbIndex": 30,
         "exerciseId": "belt-squat",
         "name": "Pendulum-ähnlicher Belt Squat mit Gewichtsgurt",
-        "cue": "2 Arbeitssatze · 8–12 Wdh.",
+        "cue": "2 Arbeitssätze · 8–10 Wdh.",
         "cues": [
           "Nur eine für die Last freigegebene, rutschfeste Standfläche verwenden. Gurt mittig befestigen.",
           "Beim Absenken Knie in Zehenrichtung führen. Am tiefsten kontrollierbaren Punkt ohne Federn über den ganzen Fuß aufstehen.",
@@ -771,7 +777,7 @@ const WORKOUTS={
         "dbIndex": 31,
         "exerciseId": "unilateral-leg-extension",
         "name": "Einbeiniger Beinstrecker sitzend am TrainHard-Modul",
-        "cue": "2 Arbeitssatze · 10–15 Wdh. · je Seite",
+        "cue": "2 Arbeitssätze · 10–12 Wdh. · je Seite",
         "cues": [
           "Lehne zunächst 85° zur Waagerechten, sofern das Modul dies erlaubt. Knieachse und Drehpunkt müssen auf einer Höhe sein.",
           "Oben kurz halten, dann kontrolliert senken. Becken und Oberschenkel bleiben auf der Sitzfläche.",
@@ -799,7 +805,7 @@ const WORKOUTS={
         "dbIndex": 32,
         "exerciseId": "calf-raise-block",
         "name": "Wadenheben am festen Block mit Rack-Abstützung",
-        "cue": "2 Arbeitssatze · 10–15 Wdh.",
+        "cue": "2 Arbeitssätze · 10–12 Wdh.",
         "cues": [
           "Vorfüße sicher auf dem festen Block auflegen, Füße parallel. Am Rack abstützen.",
           "Oben eine Sekunde halten. Fersen langsam absenken und unten ohne Federn umkehren.",
@@ -820,7 +826,7 @@ const WORKOUTS={
         "dbIndex": 33,
         "exerciseId": "kneeling-cable-crunch",
         "name": "Kniender Kabelcrunch am hohen Seil",
-        "cue": "1 Arbeitssatz · 10–15 Wdh.",
+        "cue": "1 Arbeitssatz · 10–12 Wdh.",
         "cues": [
           "Unter der hohen Rolle knien. Seil neben dem Kopf halten und die Hüfte über den Knien lassen.",
           "Rippen zum Becken rollen. Der Abstand zwischen Gesäß und Fersen bleibt gleich.",
@@ -847,7 +853,7 @@ const WORKOUTS={
         "dbIndex": 34,
         "exerciseId": "db-incline-bench-press",
         "name": "Kurzhantel-Schrägbankdrücken (20–35°)",
-        "cue": "2 Arbeitssatze · 8–12 Wdh.",
+        "cue": "2 Arbeitssätze · 8–10 Wdh.",
         "cues": [
           "Lehne zunächst 30° zur Waagerechten. Füße fest aufstellen, Schulterblätter stabilisieren.",
           "Hanteln neben die obere Brust senken. Handgelenke über den Ellbogen halten und beide Seiten gleichzeitig drücken.",
@@ -868,7 +874,7 @@ const WORKOUTS={
         "dbIndex": 35,
         "exerciseId": "high-to-low-cable-fly",
         "name": "High-to-low Kabel-Flys stehend (hohe Rollen)",
-        "cue": "2 Arbeitssatze · 10–15 Wdh.",
+        "cue": "2 Arbeitssätze · 10–12 Wdh.",
         "cues": [
           "Beide Rollen gleich hoch knapp über Kopfhöhe einstellen. Einen Fuß vorsetzen.",
           "Hände vor dem unteren Brustbein zusammenführen. Beim Öffnen den Rumpf ruhig und die Ellbogen leicht gebeugt halten.",
@@ -889,7 +895,7 @@ const WORKOUTS={
         "dbIndex": 25,
         "exerciseId": "db-reverse-fly",
         "name": "Kurzhantel-Reverse-Flys bäuchlings auf Schrägbank",
-        "cue": "2 Arbeitssatze · 12–20 Wdh.",
+        "cue": "2 Arbeitssätze · 10–12 Wdh.",
         "cues": [
           "Lehne zunächst 30° zur Waagerechten. Brust ablegen und Füße breit aufstellen.",
           "Die Ellbogen seitlich auseinanderführen. Bleibt die Brust auf der Bank, kommt der Schwung nicht aus dem Rücken.",
@@ -910,11 +916,11 @@ const WORKOUTS={
         "dbIndex": 26,
         "exerciseId": "seated-bayesian-curl",
         "name": "Sitzender einarmiger Cable Stretch Curl (Einzelgriff)",
-        "cue": "1 Arbeitssatz · 10–15 Wdh. · je Seite",
+        "cue": "1 Arbeitssatz · 8–12 Wdh. · je Seite",
         "cues": [
-          "Rückenlehne zunächst 75° zur Waagerechten. Die tiefe Rolle liegt hinter dem arbeitenden Arm.",
-          "Oberarm leicht hinter dem Rumpf halten. Beim Beugen den Ellbogen nicht nach vorn schieben.",
-          "Langsam in angenehme Dehnung zurück; bei störender Lehne stehend ausführen."
+          "Bank auf 60° stellen. Weißes Polster auflegen und etwas nach außen schieben, bis der Oberarm an der Bank anliegt.",
+          "Griff außen fassen. Tiefe Rolle hinter dem Arm ausrichten und den Oberarm beim Beugen an der Bank lassen.",
+          "Kontrolliert bis zur angenehmen Dehnung ablassen."
         ],
         "sets": [
           [
@@ -928,7 +934,7 @@ const WORKOUTS={
         "dbIndex": 36,
         "exerciseId": "cable-spider-curl",
         "name": "Cable Spider Curls mit Brustauflage auf Schrägbank",
-        "cue": "2 Arbeitssatze · 10–15 Wdh.",
+        "cue": "2 Arbeitssätze · 8–12 Wdh.",
         "cues": [
           "Lehne zunächst 45° zur Waagerechten. Brust auflegen und die tiefe Rolle vor der Bank zentrieren.",
           "Oberarme senkrecht hängen lassen und dort halten. Beim Beugen bleiben die Schultern unten.",
@@ -961,7 +967,7 @@ const WORKOUTS={
         "dbIndex": 29,
         "exerciseId": "unilateral-prone-leg-curl",
         "name": "Einbeiniger Leg Curl liegend am TrainHard-Modul",
-        "cue": "2 Arbeitssatze · 12–15 Wdh. · je Seite",
+        "cue": "2 Arbeitssätze · 10–12 Wdh. · je Seite",
         "cues": [
           "Bank flach bei 0°, sofern das Modul dafür vorgesehen ist. Knie an der Drehachse ausrichten und Polster über der Ferse einstellen.",
           "Ferse zum Gesäß führen. Sobald die Hüfte vom Polster abhebt, den Bewegungsweg verkürzen und die Rückbewegung bremsen.",
@@ -983,7 +989,7 @@ const WORKOUTS={
         "dbIndex": 30,
         "exerciseId": "belt-squat",
         "name": "Pendulum-ähnlicher Belt Squat mit Gewichtsgurt",
-        "cue": "2 Arbeitssatze · 8–12 Wdh.",
+        "cue": "2 Arbeitssätze · 8–10 Wdh.",
         "cues": [
           "Nur eine für die Last freigegebene, rutschfeste Standfläche verwenden. Gurt mittig befestigen.",
           "Beim Absenken Knie in Zehenrichtung führen. Am tiefsten kontrollierbaren Punkt ohne Federn über den ganzen Fuß aufstehen.",
@@ -1004,7 +1010,7 @@ const WORKOUTS={
         "dbIndex": 37,
         "exerciseId": "barbell-rdl",
         "name": "Rumänisches Langhantel-Kreuzheben",
-        "cue": "2 Arbeitssatze · 6–10 Wdh.",
+        "cue": "2 Arbeitssätze · 6–10 Wdh.",
         "cues": [
           "Stange dicht vor den Oberschenkeln, Knie leicht gebeugt. Den Rumpf vor jeder Wiederholung anspannen.",
           "Hüfte zurückschieben. Die Stange bleibt dicht am Bein. Stoppen, bevor der Rücken seine Position verändert.",
@@ -1035,7 +1041,7 @@ const WORKOUTS={
         "dbIndex": 31,
         "exerciseId": "unilateral-leg-extension",
         "name": "Einbeiniger Beinstrecker sitzend am TrainHard-Modul",
-        "cue": "2 Arbeitssatze · 10–15 Wdh. · je Seite",
+        "cue": "2 Arbeitssätze · 10–12 Wdh. · je Seite",
         "cues": [
           "Lehne zunächst 85° zur Waagerechten, sofern das Modul dies erlaubt. Knieachse und Drehpunkt müssen auf einer Höhe sein.",
           "Oben kurz halten, dann kontrolliert senken. Becken und Oberschenkel bleiben auf der Sitzfläche.",
@@ -1063,7 +1069,7 @@ const WORKOUTS={
         "dbIndex": 32,
         "exerciseId": "calf-raise-block",
         "name": "Wadenheben am festen Block mit Rack-Abstützung",
-        "cue": "2 Arbeitssatze · 10–15 Wdh.",
+        "cue": "2 Arbeitssätze · 10–12 Wdh.",
         "cues": [
           "Vorfüße sicher auf dem festen Block auflegen, Füße parallel. Am Rack abstützen.",
           "Oben eine Sekunde halten. Fersen langsam absenken und unten ohne Federn umkehren.",
@@ -1084,7 +1090,7 @@ const WORKOUTS={
         "dbIndex": 33,
         "exerciseId": "kneeling-cable-crunch",
         "name": "Kniender Kabelcrunch am hohen Seil",
-        "cue": "2 Arbeitssatze · 10–15 Wdh.",
+        "cue": "2 Arbeitssätze · 10–12 Wdh.",
         "cues": [
           "Unter der hohen Rolle knien. Seil neben dem Kopf halten und die Hüfte über den Knien lassen.",
           "Rippen zum Becken rollen. Der Abstand zwischen Gesäß und Fersen bleibt gleich.",
@@ -1122,7 +1128,7 @@ const WORKOUTS={
         "dbIndex": 22,
         "exerciseId": "lat-pulldown",
         "name": "Latzug sitzend mit Zugstange",
-        "cue": "2 Arbeitssatze · 8–12 Wdh.",
+        "cue": "2 Arbeitssätze · 8–10 Wdh.",
         "cues": [
           "Oberschenkelpolster knapp anlegen. Füße flach, Oberkörper etwa 10–15° zurückgeneigt.",
           "Stange vor dem Kopf zur oberen Brust führen. Beim Hochlassen den Oberkörper ruhig halten.",
@@ -1143,9 +1149,9 @@ const WORKOUTS={
         "dbIndex": 23,
         "exerciseId": "chest-supported-cable-row",
         "name": "Kabelrudern an Schrägbank, brustgestützt mit Ergo-Griff",
-        "cue": "2 Arbeitssatze · 8–12 Wdh.",
+        "cue": "2 Arbeitssätze · 8–10 Wdh.",
         "cues": [
-          "Lehne zunächst 45° zur Waagerechten. Brust am Polster, tiefe Rolle mittig davor.",
+          "Bank auf 45° stellen. Weißes Polster zwischen Brust und Lehne schieben. Tiefe Rolle mittig vor der Bank ausrichten.",
           "Griff zu den unteren Rippen ziehen und kurz stoppen. Die Brust bleibt auch beim Vorlassen am Polster.",
           "Rumpf ruhig halten und Schwung vermeiden."
         ],
@@ -1164,7 +1170,7 @@ const WORKOUTS={
         "dbIndex": 38,
         "exerciseId": "straight-arm-pulldown",
         "name": "Straight-arm Pulldown am hohen Kabelseil",
-        "cue": "1 Arbeitssatz · 10–15 Wdh.",
+        "cue": "1 Arbeitssatz · 10–12 Wdh.",
         "cues": [
           "Hohe Rolle, einen Schritt zurücktreten. Rumpf leicht nach vorn neigen und Ellbogen leicht beugen.",
           "Seil im Bogen zu den Oberschenkeln ziehen. Den Ellbogenwinkel bis zur Rückkehr beibehalten.",
@@ -1181,7 +1187,7 @@ const WORKOUTS={
         "dbIndex": 35,
         "exerciseId": "high-to-low-cable-fly",
         "name": "High-to-low Kabel-Flys stehend (hohe Rollen)",
-        "cue": "1 Arbeitssatz · 12–15 Wdh.",
+        "cue": "1 Arbeitssatz · 10–12 Wdh.",
         "cues": [
           "Beide Rollen gleich hoch knapp über Kopfhöhe einstellen. Einen Fuß vorsetzen.",
           "Hände vor dem unteren Brustbein zusammenführen. Beim Öffnen den Rumpf ruhig und die Ellbogen leicht gebeugt halten.",
@@ -1199,7 +1205,7 @@ const WORKOUTS={
         "dbIndex": 39,
         "exerciseId": "close-grip-barbell-bench-press",
         "name": "Enges Langhantel-Bankdrücken auf Flachbank mit Safetys",
-        "cue": "2 Arbeitssatze · 8–12 Wdh.",
+        "cue": "2 Arbeitssätze · 8–10 Wdh.",
         "cues": [
           "Flachbank 0°. Etwa schulterbreit greifen und die Sicherungen vorab mit leerer Stange testen.",
           "Stange zur unteren Brust führen. Unten Handgelenke über den Ellbogen halten und ohne Abprallen drücken.",
@@ -1219,12 +1225,12 @@ const WORKOUTS={
       {
         "dbIndex": 28,
         "exerciseId": "seated-overhead-rope-extension",
-        "name": "Sitzendes Überkopf-Trizepsstrecken am Kabelseil",
-        "cue": "1 Arbeitssatz · 10–15 Wdh.",
+        "name": "Überkopf-Trizepsstrecken im Sitzen · SZ-Stange am Kabel",
+        "cue": "1 Arbeitssatz · 10–12 Wdh.",
         "cues": [
-          "Lehne zunächst 80° zur Waagerechten. Rücken zum Turm, Seil hinter dem Kopf.",
-          "Rippen unten halten. Die Ellbogen bleiben beim Strecken möglichst am selben Punkt.",
-          "Falls die Bank rutscht, im stabilen Ausfallschritt arbeiten."
+          "Bank auf 30°, Bankpolster ganz oben einrasten. Weißes Polster als geraden Ausgleich auflegen. Kabelturm auf die dritte Höhe von unten stellen.",
+          "Mit dem Rücken zum Turm die SZ-Stange hinter dem Kopf führen. Beim Strecken Ellbogen ruhig und Rippen unten halten.",
+          "Deine Stütz-Notiz · 20-kg-Scheiben. Nur an dafür zugelassenen Halterungen verwenden. Keine losen Scheiben als Sicherung. Bei rutschender Bank abbrechen."
         ],
         "sets": [
           [
@@ -1247,11 +1253,11 @@ const WORKOUTS={
         "dbIndex": 24,
         "exerciseId": "cuffed-lateral-raise",
         "name": "Kabel-Seitheben mit Manschette und gebeugtem Arm",
-        "cue": "2 Arbeitssatze · 12–20 Wdh. · je Seite",
+        "cue": "2 Arbeitssätze · 10–12 Wdh. · je Seite",
         "cues": [
           "Rolle unter Hüfthöhe. Manschette fest anlegen und den Ellbogen etwa 60–90° beugen.",
           "Ellbogen leicht vor dem Körper bis ungefähr Schulterhöhe führen. Schulter und Hüfte bleiben ruhig.",
-          "Mit freier Hand abstützen, Last reduzieren und vor starkem Schulterhochziehen stoppen."
+          "Mit freier Hand abstützen. Die Schulter beim Heben ruhig halten und kontrolliert absenken."
         ],
         "sets": [
           [
@@ -1319,6 +1325,49 @@ async function signIn(){document.getElementById("loginError").textContent="";con
 async function signOut(){await sb.auth.signOut();user=null;document.getElementById("loginScreen").classList.remove("hidden")}
 document.getElementById("loginBtn").onclick=signIn;document.getElementById("logoutBtn").onclick=signOut;
 
+let positionReady=false,positionTimer;
+const positionKey=()=> "fit-position-v1:"+user.id;
+function rememberPosition(){
+ if(!positionReady||!user)return;
+ const view=document.querySelector(".view.active")?.id;
+ const els=view==="training"?[...document.querySelectorAll("#exerciseList .set")]:[];
+ const focus=document.activeElement,visible=el=>el.getBoundingClientRect().bottom>90&&el.getBoundingClientRect().top<innerHeight-65;
+ const set=els.find(el=>el.contains(focus)&&visible(el))||els.find(visible);
+ const field=set?.contains(focus)?focus.getAttribute("aria-label"):null;
+ const details=[...document.querySelectorAll(".view.active details")].flatMap((el,i)=>el.open?[i]:[]);
+ try{localStorage.setItem(positionKey(),JSON.stringify({view,selectedWorkout,trainingDate,progressWorkout,progressExercise,y:scrollY,
+   field,details,e:set?.dataset.e,s:set?.dataset.s,offset:set?.getBoundingClientRect().top,at:Date.now(),batch:FitGym.batchId()}))}catch{}
+}
+window.addEventListener("pagehide",rememberPosition);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)rememberPosition()});
+for(const event of ["scroll","focusin","change","input"])window.addEventListener(event,()=>{
+ clearTimeout(positionTimer);positionTimer=setTimeout(rememberPosition,120)
+},{passive:true});
+async function restorePosition(){
+ if(!user)return;
+ let pos;
+ try{pos=JSON.parse(localStorage.getItem(positionKey()))}catch{}
+ try{
+  if(!pos||pos.batch!==FitGym.batchId()||!["home","training","progress","bodyweight","return"].includes(pos.view))return;
+  if(WEEK.some(day=>day.code===pos.selectedWorkout))selectedWorkout=pos.selectedWorkout;
+  trainingDate=FitGym.activeDate(selectedWorkout)||(Date.now()-pos.at<8*3600000?pos.trainingDate:dateKey());
+  if(PROGRESS_WORKOUTS[pos.progressWorkout]?.exercises[pos.progressExercise]){
+   progressWorkout=pos.progressWorkout;progressExercise=pos.progressExercise;
+  }
+  await switchView(pos.view);
+  document.querySelectorAll(".view.active details").forEach((el,i)=>el.open=pos.details.includes(i));
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+  const set=[...document.querySelectorAll("#exerciseList .set")].find(el=>el.dataset.e===pos.e&&el.dataset.s===pos.s);
+  const input=set&&[...set.querySelectorAll("input")].find(el=>pos.field&&el.getAttribute("aria-label")===pos.field);
+  if(input)input.focus({preventScroll:true});
+  window.scrollTo({top:set?scrollY+set.getBoundingClientRect().top-pos.offset:pos.y,behavior:"instant"});
+ }finally{positionReady=true}
+}
+async function resumeAccount(){
+ positionReady=false;
+ await FitGym.afterLogin();
+ await restorePosition();
+}
 async function boot(){
   const today=dateKey();document.getElementById("homeWeightDate").value=today;document.getElementById("bodyWeightDate").value=today;
   const {data:{session},error}=await sb.auth.getSession();if(error)syncStatus("Login-Fehler","err");user=session?.user||null;
@@ -1326,7 +1375,7 @@ async function boot(){
   document.getElementById("loginScreen").classList.add("hidden");document.getElementById("accountName").textContent=user.user_metadata?.user_name||user.email||"GitHub";syncStatus("Cloud verbunden","ok");
   renderHome();await hydrateBodyInputs(today);await renderTraining();await renderBodyweight();initProgressSelectors();await renderProgress();await retryPendingCache();await retryPendingBodyWeights();
 }
-if(window.parent===window||location.search!=="?focus-sync=1")sb.auth.onAuthStateChange(async(_event,session)=>{user=session?.user||null;if(user){document.getElementById("loginScreen").classList.add("hidden");document.getElementById("accountName").textContent=user.user_metadata?.user_name||user.email||"GitHub";renderHome();await hydrateBodyInputs(dateKey());await renderBodyweight();initProgressSelectors();await renderProgress();setTimeout(()=>FitGym.afterLogin(),0)}else document.getElementById("loginScreen").classList.remove("hidden")});
+if(window.parent===window||location.search!=="?focus-sync=1")sb.auth.onAuthStateChange(async(_event,session)=>{if(_event==="INITIAL_SESSION"||session?.user&&user?.id===session.user.id)return;user=session?.user||null;if(user){document.getElementById("loginScreen").classList.add("hidden");document.getElementById("accountName").textContent=user.user_metadata?.user_name||user.email||"GitHub";renderHome();await hydrateBodyInputs(dateKey());await renderBodyweight();initProgressSelectors();await renderProgress();setTimeout(resumeAccount,0)}else document.getElementById("loginScreen").classList.remove("hidden")});
 
 function renderHome(){
   const now=new Date(),today=currentSchedule();
@@ -1384,7 +1433,7 @@ async function loadPreviousRows(code){
     }
   }
   const rowsByCode=new Map(await Promise.all([...sources].map(async([sourceCode,ids])=>{
-    const {data,error}=await sb.from("training_entries").select("session_date,exercise_index,set_number,exercise_name,weight,reps").eq("workout_code",sourceCode).in("exercise_index",[...ids]).lt("session_date",trainingDate).order("session_date",{ascending:false}).limit(300);
+    const {data,error}=await sb.from("training_entries").select("session_date,exercise_index,set_number,exercise_name,weight,reps,completed,updated_at").eq("workout_code",sourceCode).in("exercise_index",[...ids]).lt("session_date",trainingDate).order("session_date",{ascending:false}).limit(300);
     if(error)throw error;
     return [sourceCode,data||[]];
   })));
@@ -1392,11 +1441,11 @@ async function loadPreviousRows(code){
   for(const ex of WORKOUTS[code].exercises){
     const options=[];
     for(const [sourceCode,workout] of Object.entries(WORKOUTS)){
-      if(workout.exercises.some(other=>other.exerciseId===ex.exerciseId))options.push({code:sourceCode,dbIndex:ex.dbIndex});
+      for(const other of workout.exercises)if(other.exerciseId===ex.exerciseId)options.push({code:sourceCode,dbIndex:other.dbIndex});
     }
     options.push(...(ex.legacySources||[]));
     const matches=options.flatMap(src=>(rowsByCode.get(src.code)||[]).filter(r=>r.exercise_index===src.dbIndex).map(r=>({...r,sourceCode:src.code,legacy:src.dbIndex!==ex.dbIndex})));
-    const latest=matches.filter(r=>r.weight||r.reps).sort((a,b)=>Number(b.sourceCode===code)-Number(a.sourceCode===code)||b.session_date.localeCompare(a.session_date))[0];
+    const latest=matches.filter(r=>r.weight||r.reps).sort((a,b)=>b.session_date.localeCompare(a.session_date)||Number(!!b.reps)-Number(!!a.reps)||Number(a.legacy)-Number(b.legacy)||String(b.updated_at).localeCompare(String(a.updated_at)))[0];
     if(!latest)continue;
     for(const row of matches.filter(r=>r.session_date===latest.session_date&&r.sourceCode===latest.sourceCode&&r.legacy===latest.legacy)){
       map[`${ex.dbIndex}:${row.set_number}`]={...row,source:`${fmtDate(row.session_date)}${row.legacy?" · früher":row.sourceCode!==code?" · "+row.sourceCode:""}`};
@@ -1410,19 +1459,29 @@ function exerciseByDbIndex(code,dbIndex){
   return WORKOUTS[code]?.exercises.find(ex=>ex.dbIndex===dbIndex)||
     LEGACY_WORKOUTS[code]?.exercises.find((ex,i)=>(ex.dbIndex??i)===dbIndex)||null;
 }
-function parseReps(v){const m=String(v||"").match(/(\d+(?:[.,]\d+)?)/);return m?Number(m[1].replace(",",".")):null}
-function parseLoad(v){const s=String(v||"").toLowerCase().replace(/\s/g,"").replace(/,/g,".");if(!s)return null;if(s.includes("körpergewicht"))return{type:"bw",value:null,label:String(v)};let m=s.match(/(\d+(?:\.\d+)?)p/);if(m){const x=s.match(/\+?(\d+(?:\.\d+)?)kg/);return{type:"p",value:Number(m[1]),extra:x?Number(x[1]):0,label:String(v)}}m=s.match(/(\d+(?:\.\d+)?)kg/);if(m)return{type:"kg",value:Number(m[1]),extra:0,label:String(v)};return null}
-function compare(prevW,prevR,newW,newR){if(!newR)return{cls:"",text:"offen"};const a=parseLoad(prevW),b=parseLoad(newW),pr=parseReps(prevR),nr=parseReps(newR);if(a&&b&&a.type===b.type&&a.value!=null&&b.value!=null){const load=b.value!==a.value?Math.sign(b.value-a.value):Math.sign((b.extra||0)-(a.extra||0));if(load>0)return{cls:"up",text:"mehr Gewicht"};if(load<0)return{cls:"down",text:"weniger Gewicht"};if(pr!=null&&nr!=null){if(nr>pr)return{cls:"up",text:"mehr Wdh."};if(nr<pr)return{cls:"down",text:"weniger Wdh."};return{cls:"",text:"gleich"}}}if(pr!=null&&nr!=null){if(nr>pr)return{cls:"up",text:"mehr Wdh."};if(nr<pr)return{cls:"down",text:"weniger Wdh."};return{cls:"",text:"gleich"}}return{cls:"",text:"gespeichert"}}
+function parseReps(v){if(/\b[LR]\s*\d/i.test(v)){const nums=String(v).match(/\d+/g);return Math.min(...nums.map(Number))}const m=String(v||"").match(/(\d+(?:[.,]\d+)?)/);return m?Number(m[1].replace(",",".")):null}
+function parseLoad(v){const s=String(v||"").toLowerCase().replace(/\s/g,"").replace(/,/g,".");if(!s)return null;if(s.includes("körpergewicht"))return{type:"bw",value:null,label:String(v)};let m=s.match(/(\d+(?:\.\d+)?)p/);if(m){const x=s.match(/\+?(\d+(?:\.\d+)?)kg/);return{type:"p",value:Number(m[1]),extra:x?Number(x[1]):0,label:String(v)}}m=s.match(/^(\d+(?:\.\d+)?)(?:kg)?$/);if(m)return{type:"kg",value:Number(m[1]),extra:0,label:String(v)};return null}
+function compare(prevW,prevR,newW,newR){
+  if(!newR)return {cls:"",text:"offen"};
+  if(!prevW||!prevR||prevW!==newW)return {cls:"",text:"eingetragen"};
+  const prev=parseReps(prevR),now=parseReps(newR);
+  if(prev==null||now==null)return {cls:"",text:"eingetragen"};
+  const delta=now-prev;
+  return {cls:"",text:(delta>0?"+":"")+delta+" Wdh. zum Vorwert"};
+}
 async function renderTraining(){
   if(!user)return;
   const token=++renderToken,code=selectedWorkout,w=WORKOUTS[code],day=WEEK.find(x=>x.code===code),list=document.getElementById("exerciseList"),savebar=document.getElementById("workoutSavebar");
-  trainingDate=FitGym.activeDate(code)||dateKey();
+  trainingDate=FitGym.activeDate(code)||trainingDate;
   const dayKey=trainingDate;
   document.getElementById("gymImportPanel").hidden=!FitGym.activeBatch(code,dayKey);
   renderWorkoutTabs();
   document.getElementById("workoutCode").textContent=w?code:"Tagesplan";
   document.getElementById("workoutTitle").textContent=day.title;
-  document.getElementById("workoutDay").textContent=fmtDate(dayKey);
+  const picker=document.getElementById("sessionDay");
+  picker.value=dayKey;picker.hidden=!!FitGym.activeBatch(code,dayKey);
+  document.getElementById("workoutDay").textContent=picker.hidden?fmtDate(dayKey):"Trainingsdatum";
+  picker.onchange=()=>{if(picker.value){trainingDate=picker.value;renderTraining()}};
   document.getElementById("workoutExtra").innerHTML=w?.extra?`<span class="pill green" style="margin-bottom:10px">${escapeHtml(w.extra)}</span>`:"";
   savebar.hidden=true;
   if(!w){
@@ -1444,9 +1503,9 @@ async function renderTraining(){
   const cache=readCache(code);
   list.innerHTML=w.exercises.map((ex,ei)=>{
     const dbi=exerciseDbIndex(code,ei);
-    return `<div class="exercise"><div class="exercise-tips-inline"><div><div class="exercise-title">${ei+1}. ${escapeHtml(ex.name)}</div><div class="cue">${escapeHtml(FitGym.cue(ex))}${ex.optional?' · <span class="pill orange">optional</span>':""}</div></div><details class="exercise-tips"><summary aria-label="Ausführung: ${escapeAttr(ex.name)}"></summary><ul>${ex.cues.map(c=>`<li>${escapeHtml(c)}</li>`).join("")}</ul></details></div>${FitGym.previousAdvice(ex,previous)}${FitGym.startControl(ex)}${FitGym.ruleInputs(ex)}${ex.sets.map((_,si)=>{
+    return `<div class="exercise"><div class="exercise-tips-inline"><div><div class="exercise-title">${ei+1}. ${escapeHtml(ex.name)}</div><div class="cue">${escapeHtml(FitGym.cue(ex))}${ex.optional?' · <span class="pill orange">optional</span>':""}</div></div><details class="exercise-tips"><summary aria-label="Ausführung: ${escapeAttr(ex.name)}"></summary><ul>${ex.cues.map(c=>`<li>${escapeHtml(c)}</li>`).join("")}</ul></details></div><button type="button" class="btn ghost small exercise-progress">Fortschritt ansehen ›</button><div class="prior">${FitGym.previousAdvice(ex,previous)}</div><div class="live-plan next-advice" hidden></div>${FitGym.startControl(ex)}${FitGym.ruleInputs(ex)}${ex.sets.map((_,si)=>{
       const key=`${dbi}:${si+1}`,prev=previous[key]||seedPrevious(code,ei,si),cloud=today[key],local=cache[key],current=local?.pending?local:(cloud||local||null),clips=FitGym.imported(code,dayKey,dbi,si+1),
-        valueW=current?.weight||clips.find(x=>x.w)?.w||prev.weight||"",
+        valueW=current?.weight??(clips.find(x=>x.w)?.w||prev.weight||previous[dbi+":1"]?.weight||""),
         existing=String(current?.reps??"").trim(),
         automatic=!ex.unilateral&&!existing&&!current?.completed&&clips[0]?.q!=="unzureichend"&&clips[0]?.r?.[0],
         valueR=existing||(automatic?String(automatic):""),cmp=compare(prev.weight,prev.reps,valueW,valueR),meta=FitGym.noteFromRow(cloud,trainingDate,code,dbi,si+1),prevMeta=FitGym.decodeMeta(prev.exercise_name),
@@ -1476,6 +1535,23 @@ async function renderTraining(){
   });
   FitGym.bindSides(list);
   FitGym.bindRules(list);
+  list.querySelectorAll(".exercise").forEach((card,i)=>{
+    const ex=w.exercises[i],live=card.querySelector(".live-plan");
+    card.querySelector(".exercise-progress").onclick=()=>{progressWorkout=code;progressExercise=i;switchView("progress")};
+    const update=()=>{
+      const rows=[...card.querySelectorAll(".set")].map(el=>{
+        const sn=Number(el.dataset.s),reps=el.querySelector(".reps").value;
+        return {weight:el.querySelector(".weight").value,reps,completed:true,
+          meta:FitGym.metaFor(ex,dayKey,code,sn,reps,el.querySelector(".side-fields")?.dataset.first,FitGym.getMeta(dayKey,code,ex.dbIndex,sn))};
+      }).filter(r=>r.reps);
+      live.hidden=!rows.length;
+      live.textContent=rows.length?("Nächstes Mal"+(rows.length<ex.sets.length?" · Zwischenstand":"")+" · "+FitGym.recommendation(ex,rows).text):"";
+    };
+    card.addEventListener("input",update);
+    card.addEventListener("click",event=>{if(event.target.closest(".apply-previous"))update()});
+    card.addEventListener("rules",()=>{card.querySelector(".prior").innerHTML=FitGym.previousAdvice(ex,previous);update()});
+    update();
+  });
   document.getElementById("finishWorkoutBtn").onclick=finishWorkout;
   savebar.hidden=false;
 }
@@ -1577,7 +1653,7 @@ async function finishWorkout(){
     try{await FitGym.confirmImport(code,date)}catch(e){syncStatus("Speicherprüfung offen","err");alert(e.message);return}
     syncStatus("Training abgeschlossen","ok");
 
-    if(selectedWorkout===code)await renderTraining();
+    if(selectedWorkout===code){trainingDate=dateKey();await renderTraining()}
     await FitGym.refreshReport(date,code);
     document.getElementById("gymReport").scrollIntoView({block:"start"});
     if(document.getElementById("progress").classList.contains("active"))await renderProgress();
@@ -1609,22 +1685,37 @@ function fillProgressExerciseSelect(){const eSel=document.getElementById("progre
 async function fetchExerciseRows(code,ei){
   const ex=PROGRESS_WORKOUTS[code].exercises[ei],baseCode=code.replace(/^old-/,""),dbi=ex.dbIndex??ei;
   const sources=[{code:baseCode,dbIndex:dbi},...(ex.legacySources||[])];
+  if(ex.exerciseId)for(const [other,w] of Object.entries(WORKOUTS)){
+    for(const item of w.exercises)if(item.exerciseId===ex.exerciseId&&other!==baseCode)sources.push({code:other,dbIndex:item.dbIndex});
+  }
   const rows=[];
   for(const src of sources){
     const {data,error}=await sb.from("training_entries").select("session_date,set_number,exercise_name,weight,reps,completed,updated_at").eq("workout_code",src.code).eq("exercise_index",src.dbIndex).eq("completed",true).order("session_date",{ascending:true}).order("set_number",{ascending:true}).limit(1000);
     if(error)throw error;
-    rows.push(...(data||[]));
+    rows.push(...(data||[]).map(r=>({...r,sourceCode:src.code})));
   }
   const unique=new Map();
-  for(const r of rows)if(!unique.has(`${r.session_date}:${r.set_number}`))unique.set(`${r.session_date}:${r.set_number}`,r);
+  for(const r of rows)if(!unique.has(`${r.session_date}:${r.sourceCode}:${r.set_number}`))unique.set(`${r.session_date}:${r.sourceCode}:${r.set_number}`,r);
   return [...unique.values()].sort((a,b)=>a.session_date.localeCompare(b.session_date)||a.set_number-b.set_number);
 }
 function groupByDate(rows){const map={};for(const r of rows){if(!map[r.session_date])map[r.session_date]=[];map[r.session_date].push(r)}return map}
 function inferLoadType(rows){for(const r of rows){const p=parseLoad(r.weight);if(p?.type==="kg")return"kg";if(p?.type==="p")return"p"}return"none"}
 function buildSetDatasets(rows,kind,loadType){const grouped=groupByDate(rows),dates=Object.keys(grouped).sort(),maxSet=Math.max(0,...rows.map(r=>Number(r.set_number)||0)),palette=["#73e0a1","#77aef2","#f1a267","#b494f4"];const datasets=[];for(let s=1;s<=maxSet;s++){const rawWeights=[];const data=dates.map(d=>{const r=grouped[d].find(x=>Number(x.set_number)===s);if(!r){rawWeights.push("");return null}rawWeights.push(r.weight||"");if(kind==="reps")return parseReps(r.reps);const p=parseLoad(r.weight);if(!p||p.type!==loadType||p.value==null)return null;return p.value});datasets.push({label:`Satz ${s}`,data,rawWeights,borderColor:palette[(s-1)%palette.length],backgroundColor:palette[(s-1)%palette.length],tension:.2,pointRadius:3,spanGaps:true})}return{dates,datasets}}
-async function renderProgress(){if(!user)return;if(!document.getElementById("progressWorkoutSelect").options.length)initProgressSelectors();document.getElementById("progressWorkoutSelect").value=progressWorkout;fillProgressExerciseSelect();let rows=[];try{rows=await fetchExerciseRows(progressWorkout,progressExercise)}catch(e){syncStatus("Fortschritt konnte nicht geladen werden","err")}const grouped=groupByDate(rows),dates=Object.keys(grouped).sort(),lastDay=dates.at(-1),lastRows=lastDay?grouped[lastDay]:[],last=lastRows[0];document.getElementById("progressSessions").textContent=String(dates.length);document.getElementById("progressLastLoad").textContent=last?.weight||"–";document.getElementById("progressLastReps").textContent=last?.reps||"–";let trend="–";if(dates.length>=2){const firstDay=dates[0],first=grouped[firstDay][0],a=parseLoad(first?.weight),b=parseLoad(last?.weight),ar=parseReps(first?.reps),br=parseReps(last?.reps);if(a&&b&&a.type===b.type&&a.value!=null&&b.value!=null){const delta=b.value-a.value;trend=delta>0?"↑ Last":delta<0?"↓ Last":((br??0)>(ar??0)?"↑ Wdh.":"→ stabil")}else if(ar!=null&&br!=null)trend=br>ar?"↑ Wdh.":br<ar?"↓ Wdh.":"→ stabil"}document.getElementById("progressTrend").textContent=trend;renderExerciseCharts(rows);renderExerciseHistory(grouped);await renderHistory()}
-function renderExerciseCharts(rows){if(loadChart){loadChart.destroy();loadChart=null}if(repsChart){repsChart.destroy();repsChart=null}const loadType=inferLoadType(rows),loadEmpty=document.getElementById("loadChartEmpty"),repsEmpty=document.getElementById("repsChartEmpty");if(loadType==="none"){loadEmpty.classList.add("show");document.getElementById("loadChartUnit").textContent="keine numerische Last"}else{loadEmpty.classList.remove("show");document.getElementById("loadChartUnit").textContent=loadType==="kg"?"kg":"Stack-Stufe (P)";const x=buildSetDatasets(rows,"load",loadType);loadChart=new Chart(document.getElementById("loadChart"),{type:"line",data:{labels:x.dates.map(fmtShortDate),datasets:x.datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#b9b9c0"}},tooltip:{callbacks:{label:c=>{const raw=c.dataset.rawWeights?.[c.dataIndex]||"";return`${c.dataset.label}: ${raw||c.parsed.y}`}}}},scales:{x:{grid:{color:"rgba(255,255,255,.04)"},ticks:{color:"#96969e",maxTicksLimit:8}},y:{grid:{color:"rgba(255,255,255,.06)"},ticks:{color:"#96969e"},title:{display:true,text:loadType==="kg"?"kg":"Stack-Stufe (P)",color:"#96969e"}}}}})}const r=buildSetDatasets(rows,"reps",loadType);const hasReps=r.datasets.some(ds=>ds.data.some(v=>v!=null));if(!hasReps){repsEmpty.classList.add("show")}else{repsEmpty.classList.remove("show");repsChart=new Chart(document.getElementById("repsChart"),{type:"line",data:{labels:r.dates.map(fmtShortDate),datasets:r.datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#b9b9c0"}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y} Wdh.`}}},scales:{x:{grid:{color:"rgba(255,255,255,.04)"},ticks:{color:"#96969e",maxTicksLimit:8}},y:{beginAtZero:false,grid:{color:"rgba(255,255,255,.06)"},ticks:{color:"#96969e",precision:0},title:{display:true,text:"Wiederholungen",color:"#96969e"}}}}})}}
-function renderExerciseHistory(grouped){const root=document.getElementById("exerciseHistoryList"),dates=Object.keys(grouped).sort().reverse();if(!dates.length){root.innerHTML='<div class="empty">Für diese Übung gibt es noch keine gespeicherten Trainingseinträge.</div>';return}root.innerHTML=dates.slice(0,20).map(d=>`<div class="progress-row"><div class="progress-date">${fmtDate(d)}</div><div class="progress-sets">${grouped[d].sort((a,b)=>a.set_number-b.set_number).map(r=>`<span class="set-chip">S${r.set_number}: ${escapeHtml(r.weight||"–")} × ${escapeHtml(r.reps||"–")}</span>${FitGym.noteHtml(FitGym.decodeMeta(r.exercise_name))}`).join("")}</div></div>`).join("")}
+async function renderProgress(){if(!user)return;if(!document.getElementById("progressWorkoutSelect").options.length)initProgressSelectors();document.getElementById("progressWorkoutSelect").value=progressWorkout;fillProgressExerciseSelect();let rows=[];try{rows=await fetchExerciseRows(progressWorkout,progressExercise)}catch(e){syncStatus("Fortschritt konnte nicht geladen werden","err")}const grouped=groupByDate(rows),dates=Object.keys(grouped).sort(),lastDay=dates.at(-1),lastRows=lastDay?grouped[lastDay]:[],last=lastRows[0];document.getElementById("progressSessions").textContent=String(dates.length);document.getElementById("progressLastLoad").textContent=last?.weight||"–";document.getElementById("progressLastReps").textContent=last?.reps||"–";let trend="–";if(dates.length>=2){const firstDay=dates[0],first=grouped[firstDay][0],a=parseLoad(first?.weight),b=parseLoad(last?.weight),ar=parseReps(first?.reps),br=parseReps(last?.reps);if(a&&b&&a.type===b.type&&a.value!=null&&b.value!=null){const delta=b.value-a.value||((b.extra||0)-(a.extra||0));trend=delta>0?"↑ Last":delta<0?"↓ Last":((br??0)>(ar??0)?"↑ Wdh.":"→ stabil")}else if(ar!=null&&br!=null)trend=br>ar?"↑ Wdh.":br<ar?"↓ Wdh.":"→ stabil"}document.getElementById("progressTrend").textContent=trend;renderExerciseCharts(rows);renderExerciseHistory(grouped);await renderHistory()}
+function renderExerciseCharts(rows){if(loadChart){loadChart.destroy();loadChart=null}if(repsChart){repsChart.destroy();repsChart=null}const loadType=inferLoadType(rows),loadEmpty=document.getElementById("loadChartEmpty"),repsEmpty=document.getElementById("repsChartEmpty");if(loadType==="none"){loadEmpty.classList.add("show");document.getElementById("loadChartUnit").textContent="keine numerische Last"}else{loadEmpty.classList.remove("show");document.getElementById("loadChartUnit").textContent=loadType==="kg"?"kg":"Stack-Stufe (P)";const x=buildSetDatasets(rows,"load",loadType);loadChart=new Chart(document.getElementById("loadChart"),{type:"line",data:{labels:x.dates.map(fmtShortDate),datasets:x.datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#b9b9c0"}},tooltip:{callbacks:{label:c=>{const raw=c.dataset.rawWeights?.[c.dataIndex]||"";return`${c.dataset.label}: ${raw||c.parsed.y}`}}}},scales:{x:{grid:{color:"rgba(255,255,255,.04)"},ticks:{color:"#96969e",maxTicksLimit:8}},y:{grid:{color:"rgba(255,255,255,.06)"},ticks:{color:"#96969e"},title:{display:true,text:loadType==="kg"?"kg":"Stack-Stufe (P)",color:"#96969e"}}}}})}const r=buildSetDatasets(rows,"reps",loadType);
+if(rows.some(row=>/\b[LR]\s*\d/.test(row.reps))){
+ const grouped=groupByDate(rows);
+ r.datasets=r.datasets.flatMap((dataset,index)=>["L","R"].map(side=>({
+  ...dataset,label:dataset.label+" · "+side,borderDash:side==="R"?[4,3]:[],
+  data:r.dates.map(day=>{
+   const value=grouped[day].find(row=>row.set_number===index+1)?.reps;
+   const n=String(value||"").match(side==="L"?/\bL\s*(\d+)/:/\bR\s*(\d+)/);
+   return n?Number(n[1]):null;
+  })
+ })));
+}
+const hasReps=r.datasets.some(ds=>ds.data.some(v=>v!=null));if(!hasReps){repsEmpty.classList.add("show")}else{repsEmpty.classList.remove("show");repsChart=new Chart(document.getElementById("repsChart"),{type:"line",data:{labels:r.dates.map(fmtShortDate),datasets:r.datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#b9b9c0"}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y} Wdh.`}}},scales:{x:{grid:{color:"rgba(255,255,255,.04)"},ticks:{color:"#96969e",maxTicksLimit:8}},y:{beginAtZero:false,grid:{color:"rgba(255,255,255,.06)"},ticks:{color:"#96969e",precision:0},title:{display:true,text:"Wiederholungen",color:"#96969e"}}}}})}}
+function renderExerciseHistory(grouped){const root=document.getElementById("exerciseHistoryList"),dates=Object.keys(grouped).sort().reverse();if(!dates.length){root.innerHTML='<div class="empty">Für diese Übung gibt es noch keine gespeicherten Trainingseinträge.</div>';return}root.innerHTML=dates.slice(0,20).map(d=>`<div class="progress-row"><div class="progress-date">${fmtDate(d)}</div><div class="progress-sets">${grouped[d].sort((a,b)=>a.set_number-b.set_number).map(r=>`<span class="set-chip">${escapeHtml(r.sourceCode||"")} · S${r.set_number}: ${escapeHtml(r.weight||"–")} × ${escapeHtml(r.reps||"–")}</span>${FitGym.noteHtml(FitGym.decodeMeta(r.exercise_name))}`).join("")}</div></div>`).join("")}
 async function renderHistory(){if(!user)return;const root=document.getElementById("historyList"),codes=Object.keys(WORKOUTS);const{data,error}=await sb.from("training_entries").select("session_date,workout_code,exercise_index,set_number").eq("completed",true).in("workout_code",codes).order("session_date",{ascending:false}).limit(1000);if(error){root.innerHTML='<div class="empty">Verlauf konnte nicht geladen werden.</div>';return}if(!data?.length){root.innerHTML='<div class="empty">Noch keine abgeschlossene Einheit in der Cloud gespeichert.</div>';return}const sessions={};data.forEach(r=>{const k=`${r.session_date}|${r.workout_code}`;sessions[k]=sessions[k]||{date:r.session_date,code:r.workout_code,count:0};sessions[k].count++});root.innerHTML=Object.values(sessions).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20).map(s=>`<div class="history-item"><b>${s.code} · ${escapeHtml(WORKOUTS[s.code]?.day||s.code)}</b><div class="tiny muted">${fmtDate(s.date)} · ${s.count} Sätze</div></div>`).join("")}
 
 document.getElementById("forceSyncBtn").onclick=async()=>{syncStatus("Synchronisiere…");await retryPendingCache();await retryPendingBodyWeights();if(document.getElementById("training").classList.contains("active"))await renderTraining();await renderBodyweight();await renderProgress();syncStatus("Cloud aktuell","ok")};
@@ -1746,7 +1837,7 @@ FitGym.initialize();
 
 if(window.parent!==window&&location.search==='?focus-sync=1'){
  window.fitReady=sb.auth.getSession().then(({data})=>{user=data.session?.user||null;return !!user});
-}else boot().then(()=>{if(user&&(sessionStorage.getItem('return-focus')==='1'||location.search==='?focus-login=1')){sessionStorage.removeItem('return-focus');location.replace('/FocusApp-/');return}return FitGym.afterLogin()});
+}else boot().then(()=>{if(user&&(sessionStorage.getItem('return-focus')==='1'||location.search==='?focus-login=1')){sessionStorage.removeItem('return-focus');location.replace('/FocusApp-/');return}return resumeAccount()});
 </script>
 </body>
 </html>
