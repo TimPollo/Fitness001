@@ -190,7 +190,15 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
 .manual-count b{color:#ffd58b}.manual-count label{display:flex;align-items:center;gap:12px;margin:6px 0 0}.manual-count select{font-size:16px;flex:1;min-width:0;min-height:44px}
 .next-advice b,.training-focus{display:block;color:var(--text);margin-bottom:6px}
 .next-advice div{color:#c3c4cd}
-.live-plan{border-left:3px solid #73e0a1;font-weight:650}
+.set-plan{--tone:#bcbcc5;border-radius:12px;border-left:3px solid var(--tone);padding:10px 12px;background:#1d1d21;margin:9px 0 12px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.set-plan.up{--tone:#76e3a8;background:#10261e}
+.set-plan.hold{--tone:#ffd56a;background:#292310}
+.set-plan.down{--tone:#ff9494;background:#30191d}
+.set-plan strong{display:block;color:var(--tone);font-size:16px;margin:3px 0;font-weight:800}
+.plan-caption{font-weight:650;color:#fff}.plan-why{color:#d2d2d7;font-weight:400}
+.set-plan .btn{margin-top:8px;min-height:44px;width:100%}
+.set .last b{color:#fff;font-size:16px;line-height:1.55}
+.gym-protocol-row .set-plan{margin-bottom:14px}
 .exercise-progress{margin-top:7px}.prior .next-advice{border:1px solid #38383c}
 .workout-head label{flex:0 0 auto;font-size:12px}
 #sessionDay{display:block;margin-top:5px}
@@ -278,7 +286,7 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
   </section>
 
   <section id="training" class="view">
-    <div class="eyebrow">Cloud-synchronisiert</div><h1>Training</h1>
+    <div class="row between"><h1>Training</h1><button id="openProtocol" class="btn secondary">Protokoll ›</button></div>
 
     <div class="card flat gym-tools">
       <div><div class="eyebrow">Gym-Videoanalyse</div><h3>FocusFrame</h3><div class="tiny muted">Freie Wiederholungsfelder direkt im Plan ausfüllen.</div></div>
@@ -291,16 +299,20 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
       <button id="gymImportCancel" class="btn ghost small">Importansicht schließen</button>
     </div>
     <div id="gymImportStatus" class="statusline" aria-live="polite"></div>
+    <div class="segmented" id="workoutTabs"></div>
+    <div class="card"><div class="workout-head"><div><div class="eyebrow" id="workoutCode"></div><h2 id="workoutTitle"></h2></div><label><span id="workoutDay"></span><input id="sessionDay" aria-label="Trainingsdatum wählen" type="date" style="width:142px;min-width:0;padding:6px"></label></div><div id="workoutExtra"></div><div id="warmupRoot"></div><div id="exerciseList"></div><div class="savebar" id="workoutSavebar"><button id="finishWorkoutBtn" class="btn full">Training abschließen</button><div class="save-note">Nur eingetragene Sätze werden abgeschlossen. Beim zweiten Satz oder optionalen Übungen darfst du die Eingaben leer lassen.</div></div></div>
+    <div class="card flat return-link"><div><div class="eyebrow">Bei Bedarf</div><h3 style="margin:5px 0">14-Tage-Wiedereinstieg</h3><span id="returnLinkBadge" class="pill">nicht aktiv</span></div><button id="openReturnBtn" class="btn secondary">Öffnen ›</button></div>
+  </section>
+
+  <section id="protocol" class="view">
+    <button id="backFromProtocol" class="btn secondary">‹ Training</button>
+    <h1>Protokoll</h1>
     <details id="gymReport" class="card flat" hidden>
       <summary><span class="eyebrow">Session-Protokoll</span><strong id="gymReportTitle"></strong></summary><div id="gymReportList"></div>
       <a id="gymReturnToFocus" class="btn secondary full gym-action-link" href="https://timpollo.github.io/FocusApp-/" hidden>Zu Focus zurück · bestätigte Videos freigeben ›</a>
     </details>
-    <div class="segmented" id="workoutTabs"></div>
-    <div class="card"><div class="workout-head"><div><div class="eyebrow" id="workoutCode"></div><h2 id="workoutTitle"></h2></div><label><span id="workoutDay"></span><input id="sessionDay" aria-label="Trainingsdatum wählen" type="date" style="width:142px;min-width:0;padding:6px"></label></div><div id="workoutExtra"></div><div id="warmupRoot"></div><div id="exerciseList"></div><div class="savebar" id="workoutSavebar"><button id="finishWorkoutBtn" class="btn full">Training abschließen</button><div class="save-note">Nur eingetragene Sätze werden abgeschlossen. Beim zweiten Satz oder optionalen Übungen darfst du die Eingaben leer lassen.</div></div></div>
-    <div class="card flat"><div class="eyebrow">Satzprotokolle</div><h3>Auswertung abrufen</h3><div class="progress-selector"><div><label>Trainingsdatum</label><input id="gymReportDate" type="date"></div><div><label>Trainingstag</label><select id="gymReportDay"></select></div></div><div class="row wrap" style="margin-top:10px"><button id="gymReportLoad" class="btn secondary">Protokoll anzeigen</button><button id="gymReportOpen" class="btn ghost">Heutigen Satzbericht</button></div><details class="gym-rule-inline"><summary>Wie wird die Last empfohlen?</summary><p class="tiny muted">Es zählt der niedrigste Wert über alle Sätze und Seiten. Bei 5 Wiederholungen um 0,5 kg reduzieren, bei 4 oder weniger um 1 kg. Ab 6 halten, bis jeder erfasste Satz die Steigerungsschwelle erreicht. Dann bei stabiler Technik um 0,5 kg erhöhen, ab zwei zusätzlichen Wiederholungen um 1 kg. Die Schwelle steht unter Progression. Beim Seitheben sind 10–12 saubere Wiederholungen mit etwa 1–2 Wiederholungen in Reserve ein praktischer Zielbereich. Es gibt keine einzelne optimale Wiederholungszahl für Muskelaufbau. Die Analyse misst Bewegung und kann weder Muskelversagen noch Schmerz noch Muskelwachstum sicher feststellen.</p><p class="tiny"><a href="https://pubmed.ncbi.nlm.nih.gov/38970765/" target="_blank" rel="noopener">Nähe zum Muskelversagen</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/33433148/" target="_blank" rel="noopener">Last und Hypertrophie · Meta-Analyse</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/25601394/" target="_blank" rel="noopener">Wiederholungsdauer</a></p></details></div>
-    <div class="card flat return-link"><div><div class="eyebrow">Bei Bedarf</div><h3 style="margin:5px 0">14-Tage-Wiedereinstieg</h3><span id="returnLinkBadge" class="pill">nicht aktiv</span></div><button id="openReturnBtn" class="btn secondary">Öffnen ›</button></div>
+    <div class="card flat"><div class="eyebrow">Satzprotokolle</div><h3>Auswertung abrufen</h3><div class="progress-selector"><div><label>Trainingsdatum</label><input id="gymReportDate" type="date"></div><div><label>Trainingstag</label><select id="gymReportDay"></select></div></div><div class="row wrap" style="margin-top:10px"><button id="gymReportLoad" class="btn secondary">Protokoll anzeigen</button><button id="gymReportOpen" class="btn ghost">Heutigen Satzbericht</button></div><details class="gym-rule-inline"><summary>Wie wird die Last empfohlen?</summary><p class="tiny muted">Jeder Satz zählt für sich. Bei einseitigen Übungen entscheidet die Seite mit weniger Wiederholungen. Unter sechs reduzieren, ab sechs halten, ab der eingestellten Schwelle bei kontrollierter Ausführung erhöhen. Bei verkürztem Bewegungsweg zuerst die Technik stabilisieren. Je nach Übung, Last und Abstand zum Ziel reichen meist 0,5–1 kg. Beim Wadenheben steigt der Vorschlag bis auf rund 8 % an. Das sind praktische Testschritte. Auch mehr als zwölf Wiederholungen können Muskelwachstum bewirken.</p><p class="tiny"><a href="https://pubmed.ncbi.nlm.nih.gov/32342648/" target="_blank" rel="noopener">Studie zum Wadenheben</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/38970765/" target="_blank" rel="noopener">Nähe zum Muskelversagen</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/33433148/" target="_blank" rel="noopener">Last und Hypertrophie · Meta-Analyse</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/25601394/" target="_blank" rel="noopener">Wiederholungsdauer</a></p></details></div>
   </section>
-
   <section id="return" class="view">
     <button id="returnBackBtn" class="btn secondary" type="button">‹ Zurück zum Training</button>
     <div class="eyebrow" style="margin-top:16px">Wiedereinstieg</div><h1>14-Tage-Plan</h1>
@@ -388,7 +400,7 @@ nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,
   <button class="tab" data-view="progress"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M5 19V9"></path><path d="M12 19V5"></path><path d="M19 19v-7"></path></svg></span><span>Fortschritt</span></button>
 </nav>
 <script src="gym-analysis.js?v=12"></script>
-<script src="gym-fitplan.js?v=12"></script>
+<script src="gym-fitplan.js?v=13"></script>
 <script>
 const SUPABASE_URL="https://korenyaxchoojrsenypc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_mAzRO8wGgj9hh3ZW3TdNCw_gHiEH088";
@@ -1348,7 +1360,7 @@ async function restorePosition(){
  let pos;
  try{pos=JSON.parse(localStorage.getItem(positionKey()))}catch{}
  try{
-  if(!pos||pos.batch!==FitGym.batchId()||!["home","training","progress","bodyweight","return"].includes(pos.view))return;
+  if(!pos||pos.batch!==FitGym.batchId()||!["home","training","progress","bodyweight","return","protocol"].includes(pos.view))return;
   if(WEEK.some(day=>day.code===pos.selectedWorkout))selectedWorkout=pos.selectedWorkout;
   trainingDate=FitGym.activeDate(selectedWorkout)||(Date.now()-pos.at<8*3600000?pos.trainingDate:dateKey());
   if(PROGRESS_WORKOUTS[pos.progressWorkout]?.exercises[pos.progressExercise]){
@@ -1394,7 +1406,7 @@ function openWorkoutDay(code){trainingDate=FitGym.activeDate(code)||dateKey();se
 
 async function switchView(id){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
-  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.view===(id==="return"?"training":id)));
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.view===((id==="return"||id==="protocol")?"training":id)));
   window.scrollTo({top:0,behavior:"instant"});
   if(id==="training"){renderReturnPlan();await renderTraining()}
   if(id==="return")renderReturnPlan();
@@ -1433,7 +1445,7 @@ async function loadPreviousRows(code){
     }
   }
   const rowsByCode=new Map(await Promise.all([...sources].map(async([sourceCode,ids])=>{
-    const {data,error}=await sb.from("training_entries").select("session_date,exercise_index,set_number,exercise_name,weight,reps,completed,updated_at").eq("workout_code",sourceCode).in("exercise_index",[...ids]).lt("session_date",trainingDate).order("session_date",{ascending:false}).limit(300);
+    const {data,error}=await sb.from("training_entries").select("session_date,exercise_index,set_number,exercise_name,weight,reps,completed,updated_at").eq("user_id",user.id).eq("workout_code",sourceCode).in("exercise_index",[...ids]).lt("session_date",trainingDate).order("session_date",{ascending:false}).limit(300);
     if(error)throw error;
     return [sourceCode,data||[]];
   })));
@@ -1445,10 +1457,15 @@ async function loadPreviousRows(code){
     }
     options.push(...(ex.legacySources||[]));
     const matches=options.flatMap(src=>(rowsByCode.get(src.code)||[]).filter(r=>r.exercise_index===src.dbIndex).map(r=>({...r,sourceCode:src.code,legacy:src.dbIndex!==ex.dbIndex})));
-    const latest=matches.filter(r=>r.weight||r.reps).sort((a,b)=>b.session_date.localeCompare(a.session_date)||Number(!!b.reps)-Number(!!a.reps)||Number(a.legacy)-Number(b.legacy)||String(b.updated_at).localeCompare(String(a.updated_at)))[0];
-    if(!latest)continue;
-    for(const row of matches.filter(r=>r.session_date===latest.session_date&&r.sourceCode===latest.sourceCode&&r.legacy===latest.legacy)){
-      map[`${ex.dbIndex}:${row.set_number}`]={...row,source:`${fmtDate(row.session_date)}${row.legacy?" · früher":row.sourceCode!==code?" · "+row.sourceCode:""}`};
+    // A missed second set must not erase the last known second set on the other day.
+    const dated=matches.filter(r=>r.weight||r.reps).sort((a,b)=>
+      b.session_date.localeCompare(a.session_date)||Number(a.legacy)-Number(b.legacy)||
+      Number(!!b.completed)-Number(!!a.completed)||String(b.updated_at).localeCompare(String(a.updated_at)));
+    for(let sn=1;sn<=ex.sets.length;sn++){
+      const candidates=dated.filter(r=>Number(r.set_number)===sn);
+      const row=candidates.find(r=>r.reps&&r.weight)||candidates.find(r=>r.reps)||candidates[0];
+      if(!row)continue;
+      map[`${ex.dbIndex}:${sn}`]={...row,source:`${fmtDate(row.session_date)} · ${row.sourceCode}${row.legacy?" · früher":""}${row.completed===false?" · offen":""}`};
     }
   }
   return map;
@@ -1503,15 +1520,15 @@ async function renderTraining(){
   const cache=readCache(code);
   list.innerHTML=w.exercises.map((ex,ei)=>{
     const dbi=exerciseDbIndex(code,ei);
-    return `<div class="exercise"><div class="exercise-tips-inline"><div><div class="exercise-title">${ei+1}. ${escapeHtml(ex.name)}</div><div class="cue">${escapeHtml(FitGym.cue(ex))}${ex.optional?' · <span class="pill orange">optional</span>':""}</div></div><details class="exercise-tips"><summary aria-label="Ausführung: ${escapeAttr(ex.name)}"></summary><ul>${ex.cues.map(c=>`<li>${escapeHtml(c)}</li>`).join("")}</ul></details></div><button type="button" class="btn ghost small exercise-progress">Fortschritt ansehen ›</button><div class="prior">${FitGym.previousAdvice(ex,previous)}</div><div class="live-plan next-advice" hidden></div>${FitGym.startControl(ex)}${FitGym.ruleInputs(ex)}${ex.sets.map((_,si)=>{
+    return `<div class="exercise"><div class="exercise-tips-inline"><div><div class="exercise-title">${ei+1}. ${escapeHtml(ex.name)}</div><div class="cue">${escapeHtml(FitGym.cue(ex))}${ex.optional?' · <span class="pill orange">optional</span>':""}</div></div><details class="exercise-tips"><summary aria-label="Ausführung: ${escapeAttr(ex.name)}"></summary><ul>${ex.cues.map(c=>`<li>${escapeHtml(c)}</li>`).join("")}</ul></details></div><button type="button" class="btn ghost small exercise-progress">Fortschritt ansehen ›</button>${FitGym.startControl(ex)}${FitGym.ruleInputs(ex)}${ex.sets.map((_,si)=>{
       const key=`${dbi}:${si+1}`,prev=previous[key]||seedPrevious(code,ei,si),cloud=today[key],local=cache[key],current=local?.pending?local:(cloud||local||null),clips=FitGym.imported(code,dayKey,dbi,si+1),
         valueW=current?.weight??(clips.find(x=>x.w)?.w||prev.weight||previous[dbi+":1"]?.weight||""),
         existing=String(current?.reps??"").trim(),
         automatic=!ex.unilateral&&!existing&&!current?.completed&&clips[0]?.q!=="unzureichend"&&clips[0]?.r?.[0],
-        valueR=existing||(automatic?String(automatic):""),cmp=compare(prev.weight,prev.reps,valueW,valueR),meta=FitGym.noteFromRow(cloud,trainingDate,code,dbi,si+1),prevMeta=FitGym.decodeMeta(prev.exercise_name),
+        valueR=existing||(automatic?String(automatic):""),cmp=compare(prev.weight,prev.reps,valueW,valueR),meta=FitGym.noteFromRow(cloud,trainingDate,code,dbi,si+1),prevMeta=FitGym.decodeMeta(prev.exercise_name)||(prev.session_date&&FitGym.getMeta(prev.session_date,prev.sourceCode,prev.exercise_index,si+1)),
         first=meta?.first||clips[0]?.first||prevMeta?.first||"";
       const flags=(clips.length?" data-imported":"")+(automatic?" data-auto":"");
-      return `<div class="set"${flags} data-first="${escapeAttr(first)}" data-e="${dbi}" data-s="${si+1}" data-display-e="${ei}" data-completed="${cloud?.completed?"true":"false"}"><div class="set-head"><span class="set-name">Satz ${si+1}</span><span class="compare ${cmp.cls}">${cmp.text}</span></div><div class="last">Letztes Training (${escapeHtml(prev.source)}): <b>${escapeHtml(prev.weight||"–")} × ${escapeHtml(prev.reps||"–")}</b>${prev.weight||prev.reps?'<button type="button" class="btn ghost small apply-previous">Übernehmen</button>':""}</div><div class="inputs"><div><label>Gewicht / Stack</label><input aria-label="${escapeAttr(ex.name+" Satz "+(si+1)+" Gewicht")}" class="weight" type="text" value="${escapeAttr(valueW)}"></div>${FitGym.manualFields(ex,si+1,valueR,first)}</div>${automatic?'<small class="import-count">Aus FocusFrame</small>':''}${ex.unilateral&&existing&&!/^[LR] /i.test(existing)?'<small>Früherer Eintrag ohne Seitenangabe · '+escapeHtml(existing)+'</small>':''}${FitGym.noteHtml(meta)}${!meta&&prevMeta?FitGym.noteHtml(prevMeta,"+ Nächstes Mal beachten",false):""}</div>`;
+      return `<div class="set"${flags} data-first="${escapeAttr(first)}" data-e="${dbi}" data-s="${si+1}" data-display-e="${ei}" data-completed="${cloud?.completed?"true":"false"}"><div class="set-head"><span class="set-name">Satz ${si+1}</span><span class="compare ${cmp.cls}">${cmp.text}</span></div><div class="last">${prev.session_date?'Zuletzt · ':''}${escapeHtml(prev.source)}<br><b>${escapeHtml(prev.weight||"–")} × ${escapeHtml(prev.reps||"–")}</b></div><div class="prior"></div><div class="inputs"><div><label>Gewicht / Stack</label><input aria-label="${escapeAttr(ex.name+" Satz "+(si+1)+" Gewicht")}" class="weight" type="text" value="${escapeAttr(valueW)}"></div>${FitGym.manualFields(ex,si+1,valueR,first)}</div>${automatic?'<small class="import-count">Aus FocusFrame</small>':''}${ex.unilateral&&existing&&!/^[LR] /i.test(existing)?'<small>Früherer Eintrag ohne Seitenangabe · '+escapeHtml(existing)+'</small>':''}<div class="live-plan" hidden></div>${FitGym.noteHtml(meta)}${!meta&&prevMeta?FitGym.noteHtml(prevMeta,"+ Nächstes Mal beachten",false):""}</div>`;
     }).join("")}</div>`;
   }).join("");
   list.querySelectorAll(".set").forEach(el=>{
@@ -1529,27 +1546,38 @@ async function renderTraining(){
       queueCloudSave(code,dbi,sn,weight,reps,c[`${dbi}:${sn}`].completed);
     };
     weightInput.addEventListener("input",save);repsInput.addEventListener("input",save);
-    el.querySelector(".apply-previous")?.addEventListener("click",()=>{weightInput.value=prev.weight||"";if(!el.querySelector(".side-fields")&&!repsInput.value)repsInput.value=prev.reps||"";save()});
     const flush=()=>{if(dayKey===trainingDate&&code===selectedWorkout&&readCache(code)[`${dbi}:${sn}`]?.pending)flushCloudSave(code,dbi,sn,el)};
     weightInput.addEventListener("blur",flush);repsInput.addEventListener("blur",flush);
   });
   FitGym.bindSides(list);
   FitGym.bindRules(list);
   list.querySelectorAll(".exercise").forEach((card,i)=>{
-    const ex=w.exercises[i],live=card.querySelector(".live-plan");
+    const ex=w.exercises[i];
     card.querySelector(".exercise-progress").onclick=()=>{progressWorkout=code;progressExercise=i;switchView("progress")};
     const update=()=>{
-      const rows=[...card.querySelectorAll(".set")].map(el=>{
-        const sn=Number(el.dataset.s),reps=el.querySelector(".reps").value;
-        return {weight:el.querySelector(".weight").value,reps,completed:true,
-          meta:FitGym.metaFor(ex,dayKey,code,sn,reps,el.querySelector(".side-fields")?.dataset.first,FitGym.getMeta(dayKey,code,ex.dbIndex,sn))};
-      }).filter(r=>r.reps);
-      live.hidden=!rows.length;
-      live.textContent=rows.length?("Nächstes Mal"+(rows.length<ex.sets.length?" · Zwischenstand":"")+" · "+FitGym.recommendation(ex,rows).text):"";
+      for(const el of card.querySelectorAll(".set")){
+        const sn=Number(el.dataset.s),reps=el.querySelector(".reps").value,weight=el.querySelector(".weight").value;
+        const prev=previous[ex.dbIndex+":"+sn],prior=el.querySelector(".prior"),live=el.querySelector(".live-plan");
+        const old=prev&&{...prev,meta:FitGym.decodeMeta(prev.exercise_name)||FitGym.getMeta(prev.session_date,prev.sourceCode,prev.exercise_index,sn)};
+        prior.innerHTML=FitGym.setPlan(ex,old,"Für diesen Satz");
+        const target=FitGym.recommendation(ex,old).target;
+        const normalize=v=>v.trim().toLowerCase().replace(/\s/g,"").replace(",",".").replace(/^(\d+(?:\.\d+)?)kg$/,"$1");
+        if(target&&normalize(target)!==normalize(weight)&&!reps&&el.dataset.completed!=="true"){
+          const button=document.createElement("button");
+          button.type="button";button.className="btn small secondary";button.textContent=target+" einsetzen";
+          button.onclick=()=>{
+            const input=el.querySelector(".weight");input.value=target;
+            input.dispatchEvent(new Event("input",{bubbles:true}));
+          };
+          prior.firstElementChild.append(button);
+        }
+        live.hidden=!reps;
+        const meta=FitGym.metaFor(ex,dayKey,code,sn,reps,el.querySelector(".side-fields")?.dataset.first,FitGym.getMeta(dayKey,code,ex.dbIndex,sn));
+        live.innerHTML=reps?FitGym.setPlan(ex,{weight,reps,meta},"Nächstes Mal"):"";
+      }
     };
     card.addEventListener("input",update);
-    card.addEventListener("click",event=>{if(event.target.closest(".apply-previous"))update()});
-    card.addEventListener("rules",()=>{card.querySelector(".prior").innerHTML=FitGym.previousAdvice(ex,previous);update()});
+    card.addEventListener("rules",update);
     update();
   });
   document.getElementById("finishWorkoutBtn").onclick=finishWorkout;
@@ -1634,13 +1662,9 @@ async function finishWorkout(){
       const ei=Number(el.dataset.e),sn=Number(el.dataset.s),weight=el.querySelector(".weight").value.trim(),reps=el.querySelector(".reps").value.trim();
       clearTimeout(saveTimers.get(`${date}:${code}:${ei}:${sn}`));
       const ex=exerciseByDbIndex(code,ei);
-      const note=FitGym.metaFor(ex,date,code,sn,reps,el.querySelector('.side-fields')?.dataset.first,FitGym.getMeta(date,code,ei,sn));
+      const note=FitGym.metaFor(ex,date,code,sn,reps,el.querySelector('.side-fields')?.dataset.first,FitGym.getMeta(date,code,ei,sn))||{v:1,items:[],clips:[]};
       if(note){
-        const related=entered.filter(item=>item.dataset.e===el.dataset.e).map(item=>({
-          reps:item.querySelector('.reps').value,weight:item.querySelector('.weight').value,completed:true,
-          meta:FitGym.metaFor(ex,date,code,Number(item.dataset.s),item.querySelector('.reps').value,item.querySelector('.side-fields')?.dataset.first,FitGym.getMeta(date,code,ei,Number(item.dataset.s)))
-        }));
-        note.recommendation=FitGym.recommendation(ex,related).text;
+        note.recommendation=FitGym.recommendation(ex,{weight,reps,meta:note}).text;
         FitGym.putMeta(date,code,ei,sn,note);
       }
       const cache=readCache(code);
@@ -1654,6 +1678,7 @@ async function finishWorkout(){
     syncStatus("Training abgeschlossen","ok");
 
     if(selectedWorkout===code){trainingDate=dateKey();await renderTraining()}
+    await switchView("protocol");
     await FitGym.refreshReport(date,code);
     document.getElementById("gymReport").scrollIntoView({block:"start"});
     if(document.getElementById("progress").classList.contains("active"))await renderProgress();
